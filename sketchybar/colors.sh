@@ -39,7 +39,6 @@ export CAT_AI=$C_PINK             # AI tools
 export CAT_PRODUCTIVITY=$C_ORANGE # notes, calendar, tasks
 export CAT_COMMS=$C_CRIMSON       # slack, discord, messages
 export CAT_MEDIA=$C_AMBER         # spotify, music, video
-export CAT_DESIGN=$C_LAVENDER     # figma, affinity, sketch
 export CAT_SYSTEM=$FG_DIM         # finder, settings, utilities
 
 # Battery status thresholds
