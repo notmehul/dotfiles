@@ -34,10 +34,12 @@ update_space() {
   is_focused=$2
 
   # Windows for this space, filtered out of the single $ALL_WINDOWS query.
-  # The Codex dictation overlay is sticky, so it lands in every space's window
-  # list and would otherwise paint its icon on every space's strip. Exclude it
-  # by title; the real Codex window (title "Codex") is unaffected.
-  visible="select(.space == $sid and .[\"is-minimized\"] == false and .[\"is-hidden\"] == false and (.app != \"Codex\" or .title != \"Dictation\"))"
+  # The Codex dictation overlay and Wispr Flow's floating Status pill are sticky,
+  # so they land in every space's window list and would otherwise paint an icon
+  # on every space's strip. Exclude them; the real Codex and Wispr Flow windows
+  # are unaffected. Wispr's main window is sticky too, so match the pill by its
+  # dialog subrole rather than by stickiness.
+  visible="select(.space == $sid and .[\"is-minimized\"] == false and .[\"is-hidden\"] == false and (.app != \"Codex\" or .title != \"Dictation\") and (.app != \"Wispr Flow\" or .subrole != \"AXDialog\"))"
   first_app=$(echo "$ALL_WINDOWS" | jq -r "[.[] | $visible] | .[0].app // \"\"")
   __app_color "$first_app"
   space_color="$color_result"

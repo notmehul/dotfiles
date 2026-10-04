@@ -255,6 +255,12 @@ function __icon_map() {
    "System Preferences" | "System Settings" | "系统设置" | "Réglages Système" | "システム設定")
         icon_result=":gear:"
         ;;
+   "Grok Bot")
+        icon_result=":grok_bot:"
+        ;;
+   "Wispr Flow")
+        icon_result=":wispr_flow:"
+        ;;
    "Ghostty")
         icon_result=":ghostty:"
         ;;
@@ -517,7 +523,7 @@ function __icon_map() {
         icon_result=":passwords:"
         ;;
    "Preview" | "预览" | "Skim" | "zathura" | "Aperçu" | "プレビュー")
-        icon_result=":pdf:"
+        icon_result=":preview:"
         ;;
    "PDF Expert")
         icon_result=":pdf_expert:"
@@ -658,7 +664,7 @@ function __icon_map() {
         icon_result=":sublime_text:"
         ;;
    "superProductivity")
-        icon_result=":superproductivity:"
+        icon_result=":super_productivity:"
         ;;
    "Surfshark")
         icon_result=":surfshark:"
@@ -678,7 +684,7 @@ function __icon_map() {
    "Telegram")
         icon_result=":telegram:"
         ;;
-   "Terminal" | "终端" | "ターミナル")
+   "Terminal" | "终端" | "ターミナル" | "cmux")
         icon_result=":terminal:"
         ;;
    "Typora")
@@ -769,7 +775,7 @@ function __icon_map() {
         icon_result=":xcode:"
         ;;
    "Yandex Browser"  | "Yandex Browser" | "Yandex")
-        icon_result=":yandex_bower:"
+        icon_result=":yandex_browser:"
         ;;
    "Yandex Music")
         icon_result=":yandex_music:"
