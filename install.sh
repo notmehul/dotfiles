@@ -12,6 +12,8 @@
 #   ./install.sh --dry-run  show what would change
 #   ./install.sh --adopt    on conflict, LIVE wins: copy it into the repo, then link
 #   ./install.sh --force    on conflict, REPO wins: back up the live file, then link
+#   ./install.sh --unlink   remove the manifest links (only symlinks that point into this repo);
+#                           run before the first home-manager switch so it can take them over
 set -euo pipefail
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -20,8 +22,8 @@ CURSOR="$HOME/Library/Application Support/Cursor/User"
 
 MODE=link
 for a in "$@"; do case "$a" in
-  --check) MODE=check ;; --dry-run) MODE=dry ;; --adopt) MODE=adopt ;; --force) MODE=force ;;
-  -h|--help) sed -n '2,15p' "$0"; exit 0 ;; *) echo "unknown flag: $a" >&2; exit 2 ;;
+  --check) MODE=check ;; --dry-run) MODE=dry ;; --adopt) MODE=adopt ;; --force) MODE=force ;; --unlink) MODE=unlink ;;
+  -h|--help) sed -n '2,17p' "$0"; exit 0 ;; *) echo "unknown flag: $a" >&2; exit 2 ;;
 esac; done
 
 # ── MANIFEST: <path inside repo> <live path> ────────────────────────────────
@@ -61,6 +63,12 @@ link() {
   elif cmp -s "$live" "$repo";                                                 then state=identical
   else state=conflict; fi
 
+  if [ "$MODE" = unlink ]; then
+    case "$state" in
+      ok) rm "$live"; say "✗ removed $live" ;;   # only direct links; never home-manager's (state: equivalent)
+      *)             say "· kept $live  [$state]" ;;
+    esac; return
+  fi
   case "$state" in
     ok)         say "✓ $live"; return ;;
     absent)     say "✗ $live  (neither repo nor live exists: $1)"; BAD=1; return ;;
@@ -91,6 +99,8 @@ link() {
 
 say "Linking from $CFG  (mode: $MODE)"
 while read -r r l; do [ -n "$r" ] && link "$r" "$l"; done < <(manifest | sed -E 's/[[:space:]]+/ /;s/^([^ ]+) (.*)$/\1 \2/')
+
+[ "$MODE" = unlink ] && { say ""; say "Done. Now: sudo darwin-rebuild switch --flake $CFG/nix#<host>"; exit 0; }
 
 # ── git filter: keeps machine-local state out of codex/config.toml when committing
 #    (.gitattributes names the filter; its command lives in .git/config, which isn't versioned)
