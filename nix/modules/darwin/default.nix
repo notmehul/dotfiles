@@ -1,6 +1,9 @@
 { user, dotfiles, ... }:
 {
-  imports = [ ./nix.nix ];
+  imports = [
+    ./nix.nix
+    ./homebrew.nix
+  ];
 
   system.primaryUser = user;
   # nix-darwin's own state version. Never bump it without reading the changelog.

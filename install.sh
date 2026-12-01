@@ -141,4 +141,4 @@ fi
 
 say ""
 if [ "$MODE" = check ]; then [ "$BAD" = 0 ] && say "All good." || { say "Problems found."; exit 1; }
-else say "Done. Next: brew bundle --file=$CFG/Brewfile   (secrets are not managed here — see README.md)"; [ "$BAD" = 0 ] || exit 1; fi
+else say "Done. Next: darwin-rebuild switch --flake $CFG/nix#<host>   (secrets are not managed here — see README.md)"; [ "$BAD" = 0 ] || exit 1; fi

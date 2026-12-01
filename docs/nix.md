@@ -29,7 +29,7 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
    /etc/zprofile, which nix-darwin also replaces) were renamed to `*.before-nix-darwin`. `sudo` has no Nix on its
    PATH, so the first switch used `/nix/var/nix/profiles/default/bin/nix`. From now on:
    `sudo darwin-rebuild switch --flake ~/.config/nix#radiobread` (git add new files first).
-4. Homebrew into Nix: taps (all 6, incl. git-URL ones), brews, casks, masApps. Remove the Brewfile dump from the
+4. DONE. Homebrew into Nix (`nix/modules/darwin/homebrew.nix`; the old Brewfile is gone, see git history): taps (all 6, incl. git-URL ones), brews, casks, masApps. Remove the Brewfile dump from the
    `brew()` wrapper in `zsh/zshrc` and from `maintenance.sh`, so Nix is the only list.
 5. home-manager owns the 12 symlinks from `install.sh`. One at a time, `install.sh --check` between. Then retire it.
 6. `system.defaults` (audit first, declare only checked keys); services to launchd one at a time.

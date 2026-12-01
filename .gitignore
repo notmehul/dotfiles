@@ -16,7 +16,6 @@
 !/.gitattributes
 !/.env.example
 !/README.md
-!/Brewfile
 !/packages.md
 !/install.sh
 !/maintenance.sh

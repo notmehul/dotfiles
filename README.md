@@ -29,7 +29,8 @@ mkdir -p ~/.config && cd ~/.config
 git init -b macos && git remote add origin https://github.com/notmehul/dotfiles.git
 git fetch origin && git reset --hard origin/macos && git branch -u origin/macos
 git clone <your-agents-repo> ~/.agents   # agent skills (see ~/.agents/README.md)
-brew bundle --file=Brewfile   # install all packages/casks/taps
+# install Nix (Lix installer), then build the system: packages, casks, symlinks, settings
+# see docs/nix.md; first switch: sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/.config/nix#<LocalHostName>
 ./install.sh --check          # see what's out of place (read-only)
 ./install.sh                  # symlink configs + agent skills into place (never overwrites a differing file)
 ```
@@ -53,10 +54,10 @@ set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
 | --- | --- | --- |
 | Shell | `zsh/zshrc`, `zsh/zprofile`, `bash/bash_profile` | `~/.zshrc`, `~/.zprofile`, `~/.bash_profile` |
 | Git | `git/config`, `git/ignore` | `~/.gitconfig` (also read via XDG) |
-| Packages | `Brewfile` (formulae, casks, uv tools, npm globals; kept in sync automatically), `packages.md` | — (run `brew bundle`) |
+| Packages | `nix/modules/darwin/homebrew.nix` (formulae, casks, App Store apps, uv tools, npm globals), `packages.md` | — (`darwin-rebuild switch` runs `brew bundle`) |
 | Python | `uv/uv.toml` (uv manages Python — see `docs/python.md`) | in-place |
 | Scripts/docs | `install.sh`, `maintenance.sh`, `docs/` | — |
-| Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions — via Brewfile, wired in `zsh/zshrc` | — |
+| Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions — via Homebrew (`homebrew.nix`), wired in `zsh/zshrc` | — |
 | Window mgmt | `yabai/`, `skhd/`, `sketchybar/` | in-place (already under `~/.config`) |
 | Terminal/prompt | `ghostty/`, `starship.toml` | in-place |
 | Editors | `cursor/{settings,keybindings}.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
@@ -101,7 +102,7 @@ machine-specific state — recreate or hand-edit them per machine:
   expansion for extension settings); kept local-only. Rotate if ever exposed.
 
 **Things that simply can't live here (reinstall, don't symlink):**
-- Global packages — npm globals and uv tools are listed in the `Brewfile`, so `brew bundle` reinstalls them; see `packages.md`.
+- Global packages — npm globals and uv tools are listed in `nix/modules/darwin/homebrew.nix`, so a switch reinstalls them; see `packages.md`.
 - Runtime/version managers: uv-managed Pythons (`uv python install`). Node is Homebrew-provided.
 - App state/caches: `~/.claude/{projects,sessions,plugins,…}`, `~/.codex/{sessions,sqlite,…}`,
   `zed/embeddings`. All ignored (the allowlist `.gitignore` never tracks app state).
@@ -129,8 +130,8 @@ layout here is deliberately home-manager-friendly. Goal: one repo that keeps sev
 
 Decisions so far (2026-12-01):
 - **nix-darwin + home-manager**, flake in `~/.config/nix/` (already allowlisted in `.gitignore`).
-- Apps stay hand-installed for now; casks and App Store apps (`mas` is installed, IDs are in the
-  `Brewfile`) move into `homebrew.casks` / `homebrew.masApps` when the flake lands.
+- Apps stay hand-installed for now; casks and App Store apps (`mas` is installed) are declared in
+  `homebrew.casks` / `homebrew.masApps` in `nix/modules/darwin/homebrew.nix`.
 - Firewall stays off. FileVault stays on (not managed by nix, no interaction).
 - No SSH key for now (GitHub access is HTTPS via `gh`); set one up per machine if needed.
 - yabai's scripting addition is not used (SIP stays on).

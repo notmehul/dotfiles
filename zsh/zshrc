@@ -45,15 +45,15 @@ command -v duf   >/dev/null && alias df='duf'
 command -v fzf   >/dev/null && source <(fzf --zsh)          # Ctrl-T files, Alt-C dirs
 command -v atuin >/dev/null && eval "$(atuin init zsh)"     # Ctrl-R history (loads after fzf)
 
-# keep ~/.config/Brewfile matching what's installed: re-dump after any brew
-# command that changes the package set (maintenance.sh re-dumps too, as a
-# backstop for installs made from scripts or non-interactive shells).
-# --no-vscode: the `cursor` shim on PATH makes the vscode listing abort the dump
+# Homebrew packages are declared in ~/.config/nix/modules/darwin/homebrew.nix
+# (nix-darwin generates the Brewfile). A hand-run install/uninstall/tap makes the
+# machine differ from that file, and the next `darwin-rebuild switch` refuses to
+# run until they match. So say so, right when it happens.
 brew() {
   command brew "$@" || return
   case "$1" in
     install|reinstall|uninstall|remove|rm|tap|untap|trust|untrust)
-      command brew bundle dump --force --no-vscode --file="$HOME/.config/Brewfile" 2>/dev/null ;;
+      print -u2 "note: update ~/.config/nix/modules/darwin/homebrew.nix to match (switch aborts on drift)" ;;
   esac
 }
 
