@@ -10,6 +10,7 @@ in
   # ~/.config/<app> needs no link: ~/.config is the repo.
   home.file = {
     ".zshrc".source = link "zsh/zshrc";
+    ".zshenv".source = link "zsh/zshenv";
     ".zprofile".source = link "zsh/zprofile";
     ".bash_profile".source = link "bash/bash_profile";
     ".gitconfig".source = link "git/config";

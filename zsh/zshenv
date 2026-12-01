@@ -1,0 +1,5 @@
+# ~/.config/zsh/zshenv: every zsh, including scripts. Keep it tiny.
+# Linked to ~/.zshenv by home-manager.
+
+# rustup (installed by rustup's own installer, not Nix): adds ~/.cargo/bin
+[ -r "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"

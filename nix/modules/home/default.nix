@@ -1,6 +1,9 @@
 { user, ... }:
 {
-  imports = [ ./files.nix ];
+  imports = [
+    ./files.nix
+    ./packages.nix
+  ];
 
   home.username = user;
   home.homeDirectory = "/Users/${user}";

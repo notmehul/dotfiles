@@ -19,19 +19,35 @@
   };
 
   outputs =
-    inputs@{ self, nixpkgs, nix-darwin, home-manager, ... }:
+    inputs@{
+      self,
+      nixpkgs,
+      nix-darwin,
+      home-manager,
+      ...
+    }:
     let
-      # One call per Mac. The host name must equal `scutil --get LocalHostName`.
+      inherit (nixpkgs) lib;
+
+      # hosts/<LocalHostName>.nix  ->  darwinConfigurations.<LocalHostName>
+      # (the name must equal `scutil --get LocalHostName`). A new Mac is one new
+      # file there: bootstrap.sh writes it. A host file is { user, system, module }.
       mkDarwin =
+        hostname:
         {
-          hostname,
-          user ? "radiohead",
+          user,
           system ? "aarch64-darwin",
+          module ? { },
         }:
         nix-darwin.lib.darwinSystem {
           inherit system;
           specialArgs = {
-            inherit inputs self user hostname;
+            inherit
+              inputs
+              self
+              user
+              hostname
+              ;
             # The live git checkout. Home Manager links config files to here
             # (mkOutOfStoreSymlink) so edits apply without a rebuild.
             dotfiles = "/Users/${user}/.config";
@@ -39,14 +55,20 @@
           modules = [
             home-manager.darwinModules.home-manager
             ./modules/darwin
-            ./hosts/${hostname}.nix
+            module
           ];
         };
+
+      hostFiles = lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".nix" f) (builtins.readDir ./hosts);
     in
     {
-      darwinConfigurations = {
-        radiobread = mkDarwin { hostname = "radiobread"; };
-      };
+      darwinConfigurations = lib.mapAttrs' (
+        file: _:
+        let
+          hostname = lib.removeSuffix ".nix" file;
+        in
+        lib.nameValuePair hostname (mkDarwin hostname (import ./hosts/${file}))
+      ) hostFiles;
 
       formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-rfc-style;
     };

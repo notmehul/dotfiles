@@ -1,54 +1,60 @@
-# API keys / secrets (gitignored, see ~/.config/.env.example)
+# ~/.config/zsh/zshrc: interactive zsh. Linked to ~/.zshrc by home-manager.
+#
+# Packages come from Nix (nix/modules/home/packages.nix); this file only
+# configures them. zshenv = cargo, zprofile = Homebrew. Order below matters:
+# secrets > PATH > prompt > completions > plugins > tool hooks > zoxide last.
+
+# ── secrets (gitignored, see .env.example) ──────────────────────────────────
 [ -f ~/.config/.env ] && source ~/.config/.env
 
-#aliases
+# ── environment ─────────────────────────────────────────────────────────────
+typeset -U path                      # no duplicate PATH entries
+path=("$HOME/.local/bin" "$HOME/.bun/bin" "$HOME/.grok/bin" $path)
+export BUN_INSTALL="$HOME/.bun"      # where `bun add -g` puts global packages
+export ENABLE_LSP_TOOL=1             # LSP tool for Claude Code
+# cmux: open URLs in the embedded browser, and let agents always find the socket
+export BROWSER="cmux browser open"
+export CMUX_SOCKET_PATH="$HOME/.config/cmux/cmux.sock"
+
+# ── aliases ─────────────────────────────────────────────────────────────────
 alias ls='eza -lah'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias python='python3'
+command -v bat >/dev/null && { alias cat='bat --style=plain --paging=never'; export MANPAGER="sh -c 'col -bx | bat -l man -p'"; }
+command -v duf >/dev/null && alias df='duf'
 
-# pretty stuf on opening
+# ── on opening ──────────────────────────────────────────────────────────────
 [ -x ~/.config/zsh/colorbars ] && ~/.config/zsh/colorbars
-
-# starship prompt
 eval "$(starship init zsh)"
 
-# node is provided by Homebrew (single source); nvm removed.
-export PATH="$HOME/.local/bin:$PATH"
-
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
-
-# LSP for claude code
-ENABLE_LSP_TOOL=1
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# grok
-export PATH="$HOME/.grok/bin:$PATH"
-
-# completions + autosuggestions (fish-like). compinit runs once, here; add any
-# completion dir to fpath above it rather than calling compinit again.
-fpath=(/opt/homebrew/share/zsh-completions /opt/homebrew/share/zsh/site-functions ~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -u   # -u: trust Homebrew's group-writable share dir
+# ── completions ─────────────────────────────────────────────────────────────
+# compinit runs once, here. Add completion dirs to fpath above it, never call it
+# twice (nix-darwin's /etc/zshrc is told not to). Nix and Homebrew completion
+# dirs are already on fpath (/etc/zshenv, brew shellenv). -u: skip the security
+# audit, Homebrew's share dir is group-writable.
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -u
 zstyle ':completion:*' menu select                        # arrow-key menu
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' # case-insensitive
-[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-# modern CLI tools (guarded so a missing tool never breaks the shell)
-command -v bat   >/dev/null && { alias cat='bat --style=plain --paging=never'; export MANPAGER="sh -c 'col -bx | bat -l man -p'"; }
-command -v duf   >/dev/null && alias df='duf'
+# ── plugins (shipped by Nix; found through XDG_DATA_DIRS) ───────────────────
+_plugin() {
+  local d
+  for d in ${(s.:.)XDG_DATA_DIRS}; do
+    [[ -r $d/zsh/plugins/$1 ]] && { source $d/zsh/plugins/$1; return }
+  done
+}
+_plugin zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# ── tool hooks (guarded so a missing tool never breaks the shell) ───────────
 command -v fzf   >/dev/null && source <(fzf --zsh)          # Ctrl-T files, Alt-C dirs
 command -v atuin >/dev/null && eval "$(atuin init zsh)"     # Ctrl-R history (loads after fzf)
 
-# Homebrew packages are declared in ~/.config/nix/modules/darwin/homebrew.nix
-# (nix-darwin generates the Brewfile). A hand-run install/uninstall/tap makes the
-# machine differ from that file, and the next `darwin-rebuild switch` refuses to
-# run until they match. So say so, right when it happens.
+# Homebrew only holds casks, fonts, and tap formulae now; the list is
+# ~/.config/nix/modules/darwin/homebrew.nix. A hand-run install/uninstall/tap
+# makes the machine differ from it, and `darwin-rebuild switch` refuses to run
+# until they match. So say so, right when it happens.
 brew() {
   command brew "$@" || return
   case "$1" in
@@ -57,14 +63,9 @@ brew() {
   esac
 }
 
-# syntax highlighting — must be sourced last
-[ -f /opt/homebrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh ] && source /opt/homebrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-
-# cmux: open URLs in the embedded browser
-export BROWSER="cmux browser open"
-
-# cmux: ensure agents can always find the socket
-export CMUX_SOCKET_PATH="$HOME/.config/cmux/cmux.sock"
+# syntax highlighting: must be sourced last of the plugins
+_plugin fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+unfunction _plugin
 
 # zoxide: replaces `cd` so it auto-learns dirs; `cd <partial>` jumps, `cdi` = fzf
 # picker. Initialized LAST so its chpwd/precmd hooks aren't clobbered by anything

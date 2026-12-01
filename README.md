@@ -23,21 +23,13 @@ sudo darwin-rebuild switch --flake ~/.config/nix#$(scutil --get LocalHostName)  
 ## Set up a new machine
 
 ```sh
-# ~/.config usually already exists on a fresh Mac, so `git clone` into it would fail.
-# Check the repo out *around* whatever is there (existing files are kept):
-mkdir -p ~/.config && cd ~/.config
-git init -b macos && git remote add origin https://github.com/notmehul/dotfiles.git
-git fetch origin && git reset --hard origin/macos && git branch -u origin/macos
-git clone <your-agents-repo> ~/.agents   # agent skills (see ~/.agents/README.md)
-# 1. install Nix with the Lix installer (NOT Determinate Nix):
-curl -sSf -L https://install.lix.systems/lix | sh -s -- install
-# 2. add nix/hosts/<LocalHostName>.nix + a darwinConfigurations entry in nix/flake.nix, git add them
-# 3. first switch (packages, casks, App Store apps, macOS settings, dotfile links, agent skills).
-#    If it stops on "Unexpected files in /etc", rename each listed file to <name>.before-nix-darwin
-#    and re-run. Full steps and gotchas: docs/nix.md
-sudo /nix/var/nix/profiles/default/bin/nix --extra-experimental-features 'nix-command flakes' \
-  run nix-darwin/master#darwin-rebuild -- switch --flake ~/.config/nix#<LocalHostName>
+curl -fsSL https://raw.githubusercontent.com/notmehul/dotfiles/macos/bootstrap.sh | bash
 ```
+
+One script: Command Line Tools, this repo into `~/.config`, `~/.agents`, Nix (Lix installer), a host
+file for the new Mac, and the first `darwin-rebuild switch`, which installs Homebrew, every package,
+cask and App Store app, applies the macOS settings and links the dotfiles. Details, the short list
+of things that stay manual, and troubleshooting: [`docs/new-mac.md`](docs/new-mac.md).
 
 Then recreate the **secrets** (intentionally NOT in the repo — see below).
 
