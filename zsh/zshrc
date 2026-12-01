@@ -3,7 +3,6 @@
 
 #aliases
 alias ls='eza -lah'
-alias colorscript="$HOME/Dev/Shell-Color-Scripts/colorscript.sh"
 alias ..='cd ..'
 alias ...='cd ../..'
 alias python='python3'
@@ -14,15 +13,9 @@ alias python='python3'
 # starship prompt
 eval "$(starship init zsh)"
 
-MAC_SDK_PATH=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
-CMAKE_OSX_SYSROOT=$MAC_SDK_PATH
-CMAKE_OSX_DEPLOYMENT_TARGET=13.3
-
 # node is provided by Homebrew (single source); nvm removed.
 export PATH="$HOME/.local/bin:$PATH"
 
-# Added by Antigravity
-export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # LSP for claude code
@@ -35,8 +28,12 @@ ENABLE_LSP_TOOL=1
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# completions + autosuggestions (fish-like)
-fpath=(/opt/homebrew/share/zsh-completions /opt/homebrew/share/zsh/site-functions $fpath)
+# grok
+export PATH="$HOME/.grok/bin:$PATH"
+
+# completions + autosuggestions (fish-like). compinit runs once, here; add any
+# completion dir to fpath above it rather than calling compinit again.
+fpath=(/opt/homebrew/share/zsh-completions /opt/homebrew/share/zsh/site-functions ~/.grok/completions/zsh $fpath)
 autoload -Uz compinit && compinit -u   # -u: trust Homebrew's group-writable share dir
 zstyle ':completion:*' menu select                        # arrow-key menu
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' # case-insensitive
@@ -47,6 +44,17 @@ command -v bat   >/dev/null && { alias cat='bat --style=plain --paging=never'; e
 command -v duf   >/dev/null && alias df='duf'
 command -v fzf   >/dev/null && source <(fzf --zsh)          # Ctrl-T files, Alt-C dirs
 command -v atuin >/dev/null && eval "$(atuin init zsh)"     # Ctrl-R history (loads after fzf)
+
+# keep ~/.config/Brewfile matching what's installed: re-dump after any brew
+# command that changes the package set (maintenance.sh re-dumps too, as a
+# backstop for installs made from scripts or non-interactive shells)
+brew() {
+  command brew "$@" || return
+  case "$1" in
+    install|reinstall|uninstall|remove|rm|tap|untap|trust|untrust)
+      command brew bundle dump --force --file="$HOME/.config/Brewfile" 2>/dev/null ;;
+  esac
+}
 
 # syntax highlighting — must be sourced last
 [ -f /opt/homebrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh ] && source /opt/homebrew/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh

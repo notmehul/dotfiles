@@ -46,3 +46,9 @@
 	unstage = restore --staged
 	amend = commit --amend --no-edit
 	wip = "!git add -A && git commit -m wip"
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential

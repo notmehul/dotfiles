@@ -1,3 +1,6 @@
+# settings
+copy-on-select = clipboard
+
 # font
 font-family = GeistMono Nerd Font
 font-size = 14

@@ -1,2 +1,3 @@
 # ~/.bash_profile — bash login shell (primary shell is zsh; see zsh/zshrc).
 # Anaconda's conda-init block was removed (anaconda uninstalled).
+. "$HOME/.cargo/env"

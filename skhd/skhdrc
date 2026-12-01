@@ -93,3 +93,10 @@ cmd - return : open -na /Applications/cmux.app
 cmd + shift - return : osascript -e 'tell application "cmux" to activate' -e 'delay 0.05' -e 'tell application "System Events" to keystroke "e" using {command down, shift down}'
 
 alt - f : open ~
+
+# -----------------------------------------------------------------------------
+
+# app shortcuts (migrated from raycast)
+alt - m : open -a "Music"
+alt - w : open -a "WhatsApp"
+alt - n : open -a "Notion"
