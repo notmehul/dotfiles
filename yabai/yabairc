@@ -1,10 +1,5 @@
 #!/usr/bin/env sh
 
-# Scripting addition needs passwordless sudo for `yabai --load-sa`:
-# https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#configure-scripting-addition
-yabai -m signal --add label=dock_restart event=dock_did_restart action="sudo yabai --load-sa"
-sudo yabai --load-sa
-
 # Only settings that differ from yabai's defaults, plus mouse_follows_focus,
 # which is pinned off deliberately to stop the cursor warping onto popups.
 yabai -m config \

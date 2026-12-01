@@ -1,5 +1,10 @@
 # Inventory — everything installed, grouped by purpose
 
+> **Cleanup applied 2026-12-01** (rows below already updated): removed `openai-whisper`, `summarize`, `tesseract`, `lua` and
+> their orphaned dependencies (`llvm@22`, `pytorch`, `deno`, `yt-dlp`, `python@3.15`, … ≈ 3 GB), the redundant library entries,
+> Raycast (app + config), the data of removed browsers (Arc, Zen, Brave, Comet), `~/.ollama`, and the stale SSH key.
+> `mas` is installed; App Store apps are recorded in the Brewfile as `mas "name", id:`.
+
 Snapshot of 2026-12-01, for deciding what to keep before the move to nix-darwin.
 Mark your decision in the **Keep?** column (`y` / `n` / `?`), then we turn the `y`s into the flake.
 
@@ -17,7 +22,7 @@ Apps use the Spotlight "last opened" date instead.
 
 ---
 
-## 1. Homebrew formulae (53 explicit installs, 199 including dependencies)
+## 1. Homebrew formulae (~36 explicit installs after the 2026-12-01 cleanup)
 
 ### Window manager and desktop (all configured in this repo)
 | Keep? | Package | What it is | Signal |
@@ -64,16 +69,12 @@ Apps use the Spotlight "last opened" date instead.
 | --- | --- | --- | --- |
 | | `uv` | Python toolchain (manages Python 3.12, installs tools) | core, used 6 |
 | | `node` | Node.js. Also needed by `netlify-cli` and `summarize`. | used, dep-only |
-| | `lua` | Lua interpreter. Nothing in this repo uses it (probably left over from the old sketchybar-lua experiment). | idle |
 | | `cmake` | Build system | idle |
 
 ### Media, documents and AI processing
 | Keep? | Package | What it is | Signal |
 | --- | --- | --- | --- |
 | | `ffmpeg` | Audio/video conversion. Also needed by `summarize` and `openai-whisper`. | used 2 |
-| | `openai-whisper` | Local speech-to-text. **Heavy**: pulls in PyTorch and numpy. | idle |
-| | `summarize` | Summarise URLs, PDFs and videos. Pulls in ffmpeg, tesseract, node. | idle |
-| | `tesseract` | OCR engine (needed by `summarize`) | dep-only |
 | | `tectonic` | LaTeX engine | idle |
 | | `graphviz` | Graph drawing (`dot`) | idle |
 | | `hugo` | Static site generator | idle |
@@ -84,9 +85,8 @@ Apps use the Spotlight "last opened" date instead.
 | | `antoniorodr/memo/memo` | Apple Notes and Reminders from the CLI | idle |
 | | `openclaw/tap/wacli` | WhatsApp CLI. `~/.wacli` holds its login. | idle |
 
-### Libraries you listed explicitly (installed anyway as dependencies, so safe to drop from the Brewfile)
-`harfbuzz`, `pango`, `librsvg`, `poppler`, `webp`, `libass`, `libgit2`, `openssl@3`, `xz`, `zlib`
-→ `harfbuzz`, `pango`, `librsvg`, `poppler`, `webp`, `libgit2`, `openssl@3` and `xz` are needed by other packages. `libass` and `zlib` are needed by nothing you can see.
+### Libraries
+Removed from the Brewfile (they are pulled in as dependencies anyway): `harfbuzz`, `pango`, `librsvg`, `poppler`, `webp`, `libgit2`, `openssl@3`, `xz`. `libass` and `zlib` were uninstalled (nothing needed them; ffmpeg was never built with libass).
 
 ### Taps (6)
 `asmvik/formulae` (yabai, skhd), `felixkratz/formulae` (sketchybar, borders), `bestk1ngarthur/nothingbar`, `antoniorodr/memo`, `openclaw/tap` (wacli), `supabase/tap`.
@@ -96,7 +96,6 @@ Apps use the Spotlight "last opened" date instead.
 ## 2. Homebrew casks (11)
 | Keep? | Cask | What it is | Signal |
 | --- | --- | --- | --- |
-| | `raycast` | Launcher. Settings and 11 extensions live in `~/.config/raycast` (ignored). | core, login item |
 | | `nothingbar` | Nothing earbuds in the menu bar | login item, opened 2026-11-20 |
 | | `finetune` | Per-app volume and EQ | opened 2026-04-12 |
 | | `sf-symbols` | Apple's icon browser | never opened |
@@ -132,15 +131,12 @@ These are what a fresh Mac would be missing today.
 
 ## 5. GUI apps (not Homebrew casks). `cask?` means a Homebrew cask exists, so nix-darwin can install it declaratively.
 
-### Browsers (7. You use Dia, Zen and Brave most recently)
+### Browsers (4 left after you removed Arc, Brave and Zen; Comet was already gone)
 | Keep? | App | Last opened | Source / cask? |
 | --- | --- | --- | --- |
 | | Dia | 2026-12-01 | manual, **no cask** |
-| | Zen | 2026-10-09 | manual, cask |
-| | Brave | 2026-11-01 | manual, cask |
 | | Helium | 2026-11-02 | manual, cask |
 | | Google Chrome | 2026-11-10 | manual, cask |
-| | Arc | 2026-10-17 | manual, cask |
 | | Safari | 2026-11-23 | system |
 
 ### Coding, AI and terminals

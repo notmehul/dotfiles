@@ -6,18 +6,10 @@ tap "openclaw/tap"
 tap "supabase/tap"
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
-# C library of Git core methods that is re-entrant and linkable
-brew "libgit2"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Cross-platform make
 brew "cmake"
-# General-purpose data compression with high compression ratio
-brew "xz"
-# Image format providing lossless and lossy compression for web images
-brew "webp"
 # Disk Usage/Free Utility - a better 'df' alternative
 brew "duf"
 # Select default apps for documents and URL schemes on macOS
@@ -32,34 +24,22 @@ brew "fzf"
 brew "gh"
 # Terminal based graphical activity monitor inspired by gtop and vtop
 brew "gotop"
-# OpenType text shaping engine
-brew "harfbuzz"
-# Framework for layout and rendering of i18n text
-brew "pango"
-# Library to render SVG files using Cairo
-brew "librsvg"
 # Graph visualization software from AT&T and Bell Labs
 brew "graphviz"
 # Improved top (interactive process viewer)
 brew "htop"
 # Configurable static site generator
 brew "hugo"
-# Subtitle renderer for the ASS/SSA subtitle format
-brew "libass"
 # Postgres C API library
 brew "libpq"
 # Count lines of code quickly
 brew "loc"
-# Powerful, lightweight programming language
-brew "lua"
+# Mac App Store command-line interface
+brew "mas"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
-# PDF rendering library (based on the xpdf-3.0 code base)
-brew "poppler"
 # Netlify command-line tool
 brew "netlify-cli"
-# General-purpose speech recognition model
-brew "openai-whisper"
 # 7-Zip (high compression file archiver) implementation
 brew "p7zip"
 # Object-relational database system
@@ -74,10 +54,6 @@ brew "rclone"
 brew "ripgrep"
 # Cross-shell prompt for astronauts
 brew "starship"
-# OCR (Optical Character Recognition) engine
-brew "tesseract"
-# Multi-modal AI tool to extract and summarize content
-brew "summarize"
 # Change macOS audio source from the command-line
 brew "switchaudio-osx"
 # Modernized, complete, self-contained TeX/LaTeX engine
@@ -86,8 +62,6 @@ brew "tectonic"
 brew "uv"
 # Internet file retriever
 brew "wget"
-# General-purpose lossless data-compression library
-brew "zlib"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Fish-like fast/unobtrusive autosuggestions for zsh
@@ -128,10 +102,16 @@ cask "ngrok"
 cask "bestk1ngarthur/nothingbar/nothingbar"
 # Command-line interface for Notion
 cask "notion-cli"
-# Control your tools with a few keystrokes
-cask "raycast"
 # Tool that provides consistent, highly configurable symbols for apps
 cask "sf-symbols"
+mas "CivilizationVII", id: 6744373452
+mas "Developer", id: 640199958
+mas "Keynote", id: 409183694
+mas "Numbers", id: 409203825
+mas "Pages", id: 409201541
+mas "Telegram", id: 747648890
+mas "uBlock Origin Lite", id: 6745342698
+mas "WhatsApp", id: 310633997
 uv "git-filter-repo"
 uv "huggingface-hub[cli]"
 uv "jupyterlab"

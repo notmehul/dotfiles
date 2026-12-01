@@ -125,4 +125,14 @@ machine-specific state — recreate or hand-edit them per machine:
 Moving to **nix-darwin + home-manager**, which will replace `install.sh`'s symlinking
 with declarative `home.file` / `xdg.configFile` entries pointing at these same files.
 The old experimental flake was removed; the flake will be rebuilt from scratch. The flat
-layout here is deliberately home-manager-friendly.
+layout here is deliberately home-manager-friendly. Goal: one repo that keeps several Macs in sync.
+
+Decisions so far (2026-12-01):
+- **nix-darwin + home-manager**, flake in `~/.config/nix/` (already allowlisted in `.gitignore`).
+- Apps stay hand-installed for now; casks and App Store apps (`mas` is installed, IDs are in the
+  `Brewfile`) move into `homebrew.casks` / `homebrew.masApps` when the flake lands.
+- Firewall stays off. FileVault stays on (not managed by nix, no interaction).
+- No SSH key for now (GitHub access is HTTPS via `gh`); set one up per machine if needed.
+- yabai's scripting addition is not used (SIP stays on).
+- Per-device secrets stay in `.env` and each tool's own login. Not in the flake.
+- Raycast and Zen/Arc/Brave are gone; browsers sync via their own accounts, not this repo.
