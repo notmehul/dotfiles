@@ -19,12 +19,16 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 ## Phases
 
 0. Safety net. DONE.
-1. Install Lix: `curl -sSf -L https://install.lix.systems/lix | sh -s -- install`, then check `nix --version` and flakes.
-2. Skeleton flake in `nix/`. `darwin-rebuild build`, then `check`. `git add` first: flakes ignore untracked files.
-3. First switch:
+1. DONE (2026-12-01, Lix 2.95.2). Install Lix: `curl -sSf -L https://install.lix.systems/lix | sh -s -- install`, then check `nix --version` and flakes.
+2. DONE. Skeleton flake in `nix/`. `darwin-rebuild build`, then `check`. `git add` first: flakes ignore untracked files.
+3. DONE (generation 1, 2026-12-01). First switch:
    `sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/.config/nix#radiobread`
    If it aborts with "Unexpected files in /etc": `sudo mv /etc/{zshrc,zprofile,bashrc} {...}.before-nix-darwin`
    (add the suffix to each file) and re-run. Then verify a fresh login shell.
+   What actually happened: the Lix installer had edited /etc/{nix/nix.conf,bashrc,zshrc,zshenv}; those four (plus
+   /etc/zprofile, which nix-darwin also replaces) were renamed to `*.before-nix-darwin`. `sudo` has no Nix on its
+   PATH, so the first switch used `/nix/var/nix/profiles/default/bin/nix`. From now on:
+   `sudo darwin-rebuild switch --flake ~/.config/nix#radiobread` (git add new files first).
 4. Homebrew into Nix: taps (all 6, incl. git-URL ones), brews, casks, masApps. Remove the Brewfile dump from the
    `brew()` wrapper in `zsh/zshrc` and from `maintenance.sh`, so Nix is the only list.
 5. home-manager owns the 12 symlinks from `install.sh`. One at a time, `install.sh --check` between. Then retire it.
@@ -32,6 +36,12 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 7. CLI tools from Homebrew to Nix in small batches (brew entry out, nix entry in, same commit). Casks, fonts, mas
    and tap-only formulae stay on Homebrew. uv / rustup / bun / npm globals stay as they are.
 8. Second Mac: clone, Lix installer, `darwin-rebuild switch`, plus one new `hosts/<name>.nix`.
+
+## Things nix-darwin's /etc files replace (already compensated for in `modules/darwin/default.nix`)
+
+- Apple's `/etc/zshrc` key bindings (Delete/Home/End/Up/Down), `disable log`, COMBINING_CHARS.
+- Apple's `/etc/zprofile` `path_helper`: dropped on purpose; only the Cryptex bin dir is re-added.
+- `/etc/zshrc` no longer runs `compinit` (`enableGlobalCompInit = false`): `zsh/zshrc` does it once.
 
 ## Rollback
 
