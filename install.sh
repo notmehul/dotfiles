@@ -36,6 +36,7 @@ claude/AGENTS.md        $HOME/.claude/AGENTS.md
 claude/CLAUDE.md        $HOME/.claude/CLAUDE.md
 claude/settings.json    $HOME/.claude/settings.json
 claude/AGENTS.md        $HOME/.codex/AGENTS.md
+codex/config.toml       $HOME/.codex/config.toml
 cursor/settings.json    $CURSOR/settings.json
 cursor/keybindings.json $CURSOR/keybindings.json
 cursor/mcp.json         $HOME/.cursor/mcp.json
@@ -90,6 +91,16 @@ link() {
 
 say "Linking from $CFG  (mode: $MODE)"
 while read -r r l; do [ -n "$r" ] && link "$r" "$l"; done < <(manifest | sed -E 's/[[:space:]]+/ /;s/^([^ ]+) (.*)$/\1 \2/')
+
+# ── git filter: keeps machine-local state out of codex/config.toml when committing
+#    (.gitattributes names the filter; its command lives in .git/config, which isn't versioned)
+if git -C "$CFG" rev-parse >/dev/null 2>&1; then
+  want='python3 codex/clean-config.py'
+  have="$(git -C "$CFG" config --get filter.codexcfg.clean || true)"
+  if   [ "$have" = "$want" ]; then say "✓ git filter codexcfg"
+  elif [ "$MODE" = check ];   then say "✗ git filter codexcfg not registered → run ./install.sh"; BAD=1
+  else act "git -C \"$CFG\" config filter.codexcfg.clean \"$want\""; say "→ registered git filter codexcfg"; fi
+fi
 
 # ── Agent skills: ~/.agents/skills is its own repo; Claude only reads ~/.claude/skills
 AGENTS_SKILLS="$HOME/.agents/skills"

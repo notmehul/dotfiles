@@ -13,6 +13,7 @@
 
 # ---- repo plumbing ----
 !/.gitignore
+!/.gitattributes
 !/.env.example
 !/README.md
 !/Brewfile
@@ -27,6 +28,7 @@
 !/bash/
 !/claude/
 !/cmux/
+!/codex/
 !/cursor/
 !/ghostty/
 !/git/
@@ -47,6 +49,8 @@
 !/zed/
 /zed/*
 !/zed/keymap.json
+# (settings.json holds no literal secrets: the Context7 key is read from .env at launch)
+!/zed/settings.json
 
 !/muse/
 /muse/*
@@ -56,9 +60,7 @@
 .env
 gh/hosts.yml
 rclone/
-codex/config.toml
 gemini/settings.json
-zed/settings.json
 **/.claude/settings.local.json
 .install-backups/
 .DS_Store

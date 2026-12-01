@@ -60,7 +60,8 @@ set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
 | Window mgmt | `yabai/`, `skhd/`, `sketchybar/` | in-place (already under `~/.config`) |
 | Terminal/prompt | `ghostty/`, `starship.toml` | in-place |
 | Editors | `cursor/{settings,keybindings}.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
-| AI tools | `claude/{CLAUDE.md,AGENTS.md,settings.json}`, `cursor/mcp.json` | `~/.claude/`, `~/.codex/AGENTS.md` (same shared `AGENTS.md`), `~/.cursor/mcp.json` |
+| AI tools | `claude/{CLAUDE.md,AGENTS.md,settings.json}`, `codex/config.toml`, `cursor/mcp.json` | `~/.claude/`, `~/.codex/AGENTS.md` (same shared `AGENTS.md`), `~/.codex/config.toml`, `~/.cursor/mcp.json` |
+| Zed | `zed/{settings,keymap}.json` | in-place (embeddings/prompts stay local, ignored) |
 | Agent skills | `~/.agents/skills/` (separate repo — see `~/.agents/README.md`) | Codex reads natively; `install.sh` symlinks into `~/.claude/skills` |
 | Misc | `gh/config.yml`, `htop/`, `cmux/` | in-place |
 
@@ -82,7 +83,11 @@ Other per-device secrets (recreate via each tool, not stored here):
 | `rclone/rclone.conf` | `rclone config` |
 | `~/.codex/auth.json` | sign in to Codex |
 | `~/.claude/settings.local.json` | recreated by Claude Code |
-| `zed/settings.json` (context7 key, inline) | local-only; Zed lacks reliable env-var support |
+| `gemini/settings.json` | local-only (holds a Notion token); use `${NOTION_API_KEY}` if you re-add it |
+
+Zed has no env-var support in its settings, so its Context7 server is launched as
+`zsh -lc '. ~/.config/.env; exec npx @upstash/context7-mcp'` — the key stays in `.env`,
+and `zed/settings.json` is safe to track.
 
 ## ⚠️ Not portable / kept local-only
 

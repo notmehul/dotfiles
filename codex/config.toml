@@ -1,0 +1,125 @@
+model = "gpt-6.1-sol"
+model_reasoning_effort = "high"
+personality = "friendly"
+service_tier = "default"
+
+[features]
+view_image_tool = true
+multi_agent = true
+js_repl = false
+memories = true
+chronicle = false
+
+[mcp_servers.context7]
+command = "npx"
+args = [ "-y", "@upstash/context7-mcp" ]
+startup_timeout_sec = 20
+
+[mcp_servers.Railway]
+command = "npx"
+args = [ "-y", "@railway/mcp-server" ]
+
+[mcp_servers.marshmallow]
+command = "/Users/radiohead/Documents/marshmallow/scripts/mcp_server.py"
+
+[notice]
+hide_gpt5_1_migration_prompt = true
+"hide_gpt-5.1-codex-max_migration_prompt" = true
+
+[notice.model_migrations]
+"gpt-5.1-codex-mini" = "gpt-5.2-codex"
+
+[plugins."github@openai-curated"]
+enabled = true
+
+[plugins."google-drive@openai-curated"]
+enabled = true
+
+[plugins."figma@openai-curated"]
+enabled = true
+
+[plugins."notion@openai-curated"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[plugins."marshmallow@marshmallow"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[desktop]
+sansFontSize = 14
+codeFontSize = 13
+usePointerCursors = true
+followUpQueueMode = "steer"
+preventSleepWhileRunning = true
+keepRemoteControlAwakeWhilePluggedIn = true
+git-branch-prefix = "agents/"
+dictationDictionary = [ "mehul" ]
+selected-avatar-id = "stacky"
+avatar-overlay-mascot-width-px = 116
+dock-icon-preference = "codex-system"
+conversationDetailMode = "STEPS_COMMANDS"
+realtimeVoiceScreenContextEnabled = true
+open-link-in-target-preference = "external-browser"
+migratedFollowUpQueueToSteer = false
+
+[desktop.open-in-target-preferences]
+global = "zed"
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#d633ff"
+contrast = 60
+ink = "#ffffff"
+opaqueWindows = false
+surface = "#111111"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#40c977"
+diffRemoved = "#fa423e"
+skill = "#ad7bf9"
+
+[memories]
+generate_memories = false
+use_memories = false
+
+[skills]
+# Explicit budget for the skill listing; the default is 2% of the context window and this library is large.
+max_context_tokens = 10000
+
+[mcp_servers.rea]
+command = "npx"
+args = [ "-y", "rea-agents@6.7.0", "mcp" ]
+startup_timeout_sec = 30
+tool_timeout_sec = 450
+
+[mcp_servers.rea.env]
+HOPPER_LAUNCHER_PATH = "/Users/radiohead/Applications/Hopper Disassembler.app/Contents/MacOS/hopper"
