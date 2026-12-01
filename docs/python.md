@@ -60,5 +60,5 @@ is left untouched.
 
 ## New machine
 
-`install.sh` + `brew bundle` handle configs/packages. For Python, run the commands in
+`darwin-rebuild switch` (see docs/nix.md) handles configs/packages. For Python, run the commands in
 [`packages.md`](../packages.md) to recreate the uv interpreter and global tools.

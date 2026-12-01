@@ -6,7 +6,7 @@
 #      1. add  !/<app>/   below (config-only dirs)
 #         or   /<app>/*  +  !/<app>/<file>   (dirs that also hold state)
 #      2. git add <app>
-#  Check coverage any time with:  ./install.sh --check
+#  See what is ignored:  git status --short --ignored
 # ============================================================
 
 /*
@@ -17,7 +17,6 @@
 !/.env.example
 !/README.md
 !/packages.md
-!/install.sh
 !/maintenance.sh
 !/docs/
 

@@ -1,4 +1,4 @@
 # Strip machine-local / app-managed state from the Codex config when committing.
-# The live file is untouched. The filter command is registered by install.sh
-# (it lives in .git/config, which git does not version) — `./install.sh --check` verifies it.
+# The live file is untouched. The filter command is registered by home-manager
+# (nix/modules/home/files.nix; it lives in .git/config, which git does not version).
 codex/config.toml filter=codexcfg

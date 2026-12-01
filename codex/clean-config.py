@@ -7,7 +7,7 @@ filter strips that state when the file is *committed*; the live file on disk is
 never touched. Result: the repo keeps only portable preferences, and `git diff`
 stays quiet when Codex records a new trusted project or bumps an app version.
 
-Wired up by install.sh:  .gitattributes -> filter=codexcfg  (see `./install.sh --check`)
+Wired up by home-manager (nix/modules/home/files.nix):  .gitattributes -> filter=codexcfg
 
 Stripped tables (prefix match on the dotted table name):
   projects.*                 per-directory trust, one entry per folder ever opened
