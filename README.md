@@ -104,7 +104,7 @@ machine-specific state — recreate or hand-edit them per machine:
 - Global packages — npm globals and uv tools are listed in the `Brewfile`, so `brew bundle` reinstalls them; see `packages.md`.
 - Runtime/version managers: uv-managed Pythons (`uv python install`). Node is Homebrew-provided.
 - App state/caches: `~/.claude/{projects,sessions,plugins,…}`, `~/.codex/{sessions,sqlite,…}`,
-  `raycast/extensions`, `zed/embeddings`. All gitignored.
+  `zed/embeddings`. All ignored (the allowlist `.gitignore` never tracks app state).
 
 ## Notes / cleanup backlog
 

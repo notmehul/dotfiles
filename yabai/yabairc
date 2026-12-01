@@ -19,9 +19,9 @@ yabai -m config \
 
 yabai -m rule --add label=unmanaged_apps app="^(System Settings|System Information|Activity Monitor|FaceTime|Screen Sharing|Calculator|Stickies|TinkerTool|Progressive Downloader|Transmission|Airflow|Picture in Picture)$" manage=off
 
-# Arc/Dia PiP windows report as AXSystemDialog under the browser app, not
+# Dia PiP windows report as AXSystemDialog under the browser app, not
 # "Picture in Picture", so the rule above misses them.
-yabai -m rule --add label=browser_pip app="^(Arc|Dia)$" subrole="AXSystemDialog" manage=off
+yabai -m rule --add label=browser_pip app="^Dia$" subrole="AXSystemDialog" manage=off
 
 # The Codex dictation overlay is a sticky standard window titled "Dictation";
 # tiled, it landed on every space. Match the title to leave the main window managed.
