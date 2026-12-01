@@ -1,25 +1,18 @@
-# Global packages (not symlinkable — reinstall on a new machine)
+# Global packages
+
+The `Brewfile` is the list: Homebrew formulae and casks, uv tools, and npm
+globals. `brew bundle --file=Brewfile` reinstalls all of it. It is regenerated
+from what's installed, never edited by hand: the `brew` wrapper in `zsh/zshrc`
+re-dumps it after any install/uninstall/tap, and `maintenance.sh` re-dumps it as a
+backstop for installs made outside an interactive shell. Commit it like any config.
 
 ## Python — uv-managed (see docs/python.md)
-Default interpreter is uv-managed **3.12** (`python-preference = only-managed` in `uv/uv.toml`).
-Reinstall the default interpreter + global CLI tools:
+The default interpreter isn't a Brewfile entry. Reinstall it with:
 ```sh
 uv python install 3.12 --default --preview
-uv tool install git-filter-repo
-uv tool install pyright
-uv tool install jupyterlab
 ```
 Project dependencies live in each project's own `uv` venv — not here.
 
-## Node — Homebrew-provided (single source)
-Node comes from Homebrew (`brew "node"`, in the Brewfile); nvm was removed. Reinstall globals:
-
-## npm globals (`npm i -g …`)
-- @fission-ai/openspec
-- corepack
-- eas-cli
-- openclaw
-- typmo-cli
-
-## bun globals (`bun add -g …`)
-- clawhub
+## Node — Homebrew-provided
+Node comes from Homebrew (`brew "node"`); nvm was removed. Its globals are `npm`
+lines in the Brewfile.
