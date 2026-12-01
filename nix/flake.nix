@@ -16,6 +16,9 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Installs and pins Homebrew itself; packages stay in modules/darwin/homebrew.nix.
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
   outputs =
@@ -24,6 +27,7 @@
       nixpkgs,
       nix-darwin,
       home-manager,
+      nix-homebrew,
       ...
     }:
     let
@@ -54,12 +58,15 @@
           };
           modules = [
             home-manager.darwinModules.home-manager
+            nix-homebrew.darwinModules.nix-homebrew
             ./modules/darwin
             module
           ];
         };
 
-      hostFiles = lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".nix" f) (builtins.readDir ./hosts);
+      hostFiles = lib.filterAttrs (f: t: t == "regular" && lib.hasSuffix ".nix" f) (
+        builtins.readDir ./hosts
+      );
     in
     {
       darwinConfigurations = lib.mapAttrs' (

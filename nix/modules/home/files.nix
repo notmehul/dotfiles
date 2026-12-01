@@ -1,4 +1,9 @@
-{ config, lib, dotfiles, ... }:
+{
+  config,
+  lib,
+  dotfiles,
+  ...
+}:
 let
   # A symlink to the live checkout (not the Nix store), so editing a file in
   # ~/.config takes effect immediately, with no rebuild.

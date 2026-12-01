@@ -1,12 +1,27 @@
-{ ... }:
+{ user, ... }:
 {
-  # Homebrew itself stays where it is (/opt/homebrew). nix-darwin only generates
-  # a Brewfile from this file and runs `brew bundle` on every switch.
+  # Homebrew only holds what nixpkgs can't give us: casks/fonts, App Store apps,
+  # the window-manager stack and a few third-party-tap formulae. Every CLI tool
+  # lives in modules/home/packages.nix.
+  #
+  # nix-homebrew installs and pins Homebrew itself (so a fresh Mac needs no
+  # installer script), and nix-darwin generates a Brewfile from this file and
+  # runs `brew bundle` on every switch.
   #
   # THIS FILE IS THE LIST. Don't `brew install` things by hand and expect them to
   # last: with cleanup = "check", a switch aborts (removing nothing) while anything
   # is installed that isn't declared here. Declare it, or `brew uninstall` it.
   # Never use cleanup = "zap": it can uninstall mas (App Store) apps.
+  nix-homebrew = {
+    enable = true;
+    inherit user;
+    # Adopt the existing install (keeps Cellar, Caskroom and taps, replaces only
+    # the Homebrew code with the pinned one). Harmless on a fresh Mac.
+    autoMigrate = true;
+    # Taps stay declared in `homebrew.taps` below; `brew tap` keeps working.
+    mutableTaps = true;
+  };
+
   homebrew = {
     enable = true;
 
@@ -52,51 +67,7 @@
     ];
 
     brews = [
-      # shell
-      "atuin"
-      "bat"
-      "eza"
-      "fzf"
-      "ripgrep"
-      "starship"
-      "zoxide"
-      "zsh-autosuggestions"
-      "zsh-completions"
-      "zsh-fast-syntax-highlighting"
-
-      # system monitoring / files
-      "duf"
-      "gotop"
-      "htop"
       "loc"
-      "p7zip"
-      "ranger"
-      "rclone"
-      "wget"
-
-      # dev
-      "cmake"
-      "gh"
-      "hugo"
-      "libpq"
-      "netlify-cli"
-      "node"
-      "railway"
-      "uv"
-      {
-        name = "postgresql@17";
-        link = true;
-      }
-
-      # docs / media
-      "ffmpeg"
-      "graphviz"
-      "tectonic"
-
-      # macOS
-      "duti"
-      "mas"
-      "switchaudio-osx"
 
       # window manager stack (plists in ~/Library/LaunchAgents, not managed here yet)
       "asmvik/formulae/skhd"
@@ -107,7 +78,7 @@
         args = [ "HEAD" ];
       }
 
-      # from third-party taps
+      # from third-party taps (memo pulls in fzf as a Homebrew dependency)
       "antoniorodr/memo/memo"
       "openclaw/tap/wacli"
       "supabase/tap/supabase"
@@ -139,15 +110,5 @@
       "uBlock Origin Lite" = 6745342698;
       "WhatsApp" = 310633997;
     };
-
-    # Entry types nix-darwin has no option for.
-    extraConfig = ''
-      uv "git-filter-repo"
-      uv "huggingface-hub[cli]"
-      uv "jupyterlab"
-      uv "pyright"
-      npm "pnpm"
-      npm "typescript"
-    '';
   };
 }

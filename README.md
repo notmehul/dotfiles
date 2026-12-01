@@ -48,13 +48,13 @@ set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
 
 | Area | Path | Linked to |
 | --- | --- | --- |
-| Shell | `zsh/zshrc`, `zsh/zprofile`, `bash/bash_profile` | `~/.zshrc`, `~/.zprofile`, `~/.bash_profile` |
+| Shell | `zsh/{zshrc,zprofile,zshenv}`, `bash/bash_profile` | `~/.zshrc`, `~/.zprofile`, `~/.zshenv`, `~/.bash_profile` |
 | Git | `git/config`, `git/ignore` | `~/.gitconfig` (also read via XDG) |
-| Packages | `nix/modules/darwin/homebrew.nix` (formulae, casks, App Store apps, uv tools, npm globals), `packages.md` | — (`darwin-rebuild switch` runs `brew bundle`) |
+| Packages | `nix/modules/home/packages.nix` (CLI tools), `nix/modules/darwin/homebrew.nix` (casks, fonts, App Store apps, WM stack), `packages.md` | `darwin-rebuild switch` |
 | Python | `uv/uv.toml` (uv manages Python — see `docs/python.md`) | in-place |
 | Nix | `nix/` (flake: nix-darwin + home-manager) | `/etc`, `/run/current-system`, links below |
-| Scripts/docs | `maintenance.sh`, `docs/` | — |
-| Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions — via Homebrew (`homebrew.nix`), wired in `zsh/zshrc` | — |
+| Scripts/docs | `bootstrap.sh` (new Mac), `maintenance.sh`, `docs/` | — |
+| Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions, from Nix, wired in `zsh/zshrc` | — |
 | Window mgmt | `yabai/`, `skhd/`, `sketchybar/` | in-place (already under `~/.config`) |
 | Terminal/prompt | `ghostty/`, `starship.toml` | in-place |
 | Editors | `cursor/{settings,keybindings}.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
@@ -99,8 +99,8 @@ machine-specific state — recreate or hand-edit them per machine:
   expansion for extension settings); kept local-only. Rotate if ever exposed.
 
 **Things that simply can't live here (reinstall, don't symlink):**
-- Global packages — npm globals and uv tools are listed in `nix/modules/darwin/homebrew.nix`, so a switch reinstalls them; see `packages.md`.
-- Runtime/version managers: uv-managed Pythons (`uv python install`). Node is Homebrew-provided.
+- Global packages: tools that used to be npm globals / uv tools are in `nix/modules/home/packages.nix`; see `packages.md`.
+- Runtime/version managers: uv-managed Pythons (`uv python install`). Node is Nix-provided; rustup keeps its own installer.
 - App state/caches: `~/.claude/{projects,sessions,plugins,…}`, `~/.codex/{sessions,sqlite,…}`,
   `zed/embeddings`. All ignored (the allowlist `.gitignore` never tracks app state).
 
@@ -115,7 +115,7 @@ machine-specific state — recreate or hand-edit them per machine:
   are gone. See `~/.agents/README.md` for the layout and how to reproduce third-party skills.
 - **Python:** consolidated onto uv (3.12 default) — see `docs/python.md`. One step left:
   uninstall the python.org Framework once its old tools are fully migrated (needs `sudo`).
-- **Node:** consolidated onto Homebrew node (nvm removed, ~2.1 GB freed); globals reinstalled.
+- **Node:** consolidated onto Nix node (nvm removed, ~2.1 GB freed); pnpm and typescript from Nix too.
 - **Git identity:** `git/config` uses `mehulsrivastava090801@gmail.com`. Use a per-dir
   `includeIf` if you want a separate work identity (`hello@biome.in`).
 
@@ -127,8 +127,8 @@ Goal: one repo that keeps several Macs in sync.
 
 Decisions so far (2026-12-01):
 - **nix-darwin + home-manager**, flake in `~/.config/nix/` (already allowlisted in `.gitignore`).
-- Apps stay hand-installed for now; casks and App Store apps (`mas` is installed) are declared in
-  `homebrew.casks` / `homebrew.masApps` in `nix/modules/darwin/homebrew.nix`.
+- Casks and App Store apps are declared in `homebrew.casks` / `homebrew.masApps` in
+  `nix/modules/darwin/homebrew.nix`; CLI tools are in `nix/modules/home/packages.nix`.
 - Firewall stays off. FileVault stays on (not managed by nix, no interaction).
 - No SSH key for now (GitHub access is HTTPS via `gh`); set one up per machine if needed.
 - yabai's scripting addition is not used (SIP stays on).

@@ -10,7 +10,8 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 |---|---|---|
 | Installer | Lix installer | what the nix-darwin README recommends; real uninstaller. Never Determinate Nix (its daemon owns `/etc/nix/nix.conf`). |
 | Branches | nixpkgs-unstable + nix-darwin master + home-manager master | 26.05 is out of support at the end of 2026; 26.11 has no darwin channel or nix-darwin branch yet. Move all three together later. |
-| Homebrew | nix-darwin `homebrew` module on the existing install; `cleanup = "check"`, never `"zap"` | zap can delete App Store apps managed by `mas` |
+| Homebrew | `nix-homebrew` installs and pins it (`autoMigrate` adopted the existing install); nix-darwin `homebrew` module declares what is in it; `cleanup = "check"`, never `"zap"` | zap can delete App Store apps managed by `mas`; a fresh Mac needs no Homebrew installer |
+| CLI tools | nixpkgs via home-manager (`modules/home/packages.nix`) | one list, same on every Mac |
 | Services (yabai, skhd, borders, sketchybar) | stay on Homebrew + current plists | avoids a second yabai; revisit in phase 6 |
 | Dotfile links | home-manager `mkOutOfStoreSymlink` to `~/.config` | live edits, same as install.sh did |
 | Secrets | `~/.config/.env`, untracked | the Nix store is world-readable; flakes only see tracked files |
@@ -33,9 +34,11 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
    `brew()` wrapper in `zsh/zshrc` and from `maintenance.sh`, so Nix is the only list.
 5. DONE. home-manager owns the 12 symlinks, the codex git filter and the agent-skills links (`nix/modules/home/files.nix`). `install.sh` is retired (git history).
 6. `system.defaults` (audit first, declare only checked keys); services to launchd one at a time.
-7. CLI tools from Homebrew to Nix in small batches (brew entry out, nix entry in, same commit). Casks, fonts, mas
-   and tap-only formulae stay on Homebrew. uv / rustup / bun / npm globals stay as they are.
-8. Second Mac: clone, Lix installer, `darwin-rebuild switch`, plus one new `hosts/<name>.nix`.
+7. DONE. CLI tools moved from Homebrew/uv/npm/bun to Nix (two switches: Nix copies added first, Homebrew copies
+   uninstalled, then `homebrew.nix` trimmed, because `cleanup = "check"` aborts on undeclared packages). Casks, fonts,
+   mas, the WM stack and tap-only formulae stay on Homebrew. rustup stays on its own installer.
+8. DONE. `bootstrap.sh` recreates a Mac end to end (see `docs/new-mac.md`). Hosts are auto-discovered from
+   `nix/hosts/*.nix`; Homebrew itself comes from `nix-homebrew`.
 
 ## Things nix-darwin's /etc files replace (already compensated for in `modules/darwin/default.nix`)
 
@@ -51,5 +54,7 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 
 ## Known risks
 
-- brew dump warns about a libtiff/webp dependency cycle (stale keg tabs); fix before the Brewfile moves into Nix.
+- `bootstrap.sh` has been dry-run only; a real fresh Mac is the first true test.
+- nix-homebrew pins Homebrew to its flake input (7.0.15 at adoption); `brew update` no longer upgrades Homebrew itself.
+- nixpkgs `ffmpeg` is not `ffmpeg-full`; `postgresql_17` data still lives in `/opt/homebrew/var/postgresql@17`.
 - Gatekeeper may need a manual allow for GUI apps installed from nixpkgs (Settings > Privacy & Security).
