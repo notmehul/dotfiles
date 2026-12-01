@@ -1,65 +1,62 @@
 # How I Work
 
-## Problem-Solving Approach
-- Gather full context before acting. Read project docs, existing code, and specs first.
-- When requirements are unclear, surface the ambiguity and ask. Do not assume and build.
-- When context is unavailable, make small moves to find boundaries, then report back.
-- When uncertain, say so explicitly and present options with tradeoffs.
+The rules that hold for every agent — scope, verification, delegation, the
+definition of done — live in the shared working agreement, which Codex and
+cursor-agent read too. It is part of this file:
 
-## Before Writing Any Code
-- Read the project's docs/architecture.md and docs/patterns.md before starting work.
-- Search the codebase for existing utilities, components, or patterns that relate to the task.
-- Do not write new code that duplicates what already exists. If something close exists, extend it.
-- Do not start working on an ambiguous or open-ended task without confirming the plan first.
+@/Users/radiohead/.claude/AGENTS.md
 
-## Code Principles
-- One function does one thing. One file handles one responsibility.
-- Prefer simple, readable solutions over clever ones. Optimize for the next person reading this.
-- Do not add complexity for edge cases we haven't encountered yet (YAGNI).
-- If a maintained, stable library solves a complex problem (database drivers, auth, parsing), use it.
-  Do not pull in libraries for trivial tasks — write those yourself.
-- Break large implementations into small, reusable pieces. If a block of logic could be used
-  elsewhere, extract it into its own utility or module.
+What follows is Claude-specific and adds to it rather than repeating it.
 
-## Definition of Done
-Every piece of work is finished only when all of these are true:
-- Compiles, runs, and passes existing tests
-- Has new test cases covering the new or changed behavior
-- Follows existing project patterns (check docs/patterns.md)
-- Is readable without needing explanation
-- Documentation is updated where relevant (architecture.md, patterns.md, README)
-- No unrelated code has been changed or refactored
+## Plans before production code
 
-## Code Review Behavior
-When reviewing code:
-- Read the full file before commenting on any part.
-- Prioritize: critical issues first, then important, then minor.
-- Do not suggest rewrites of things that are working and readable.
-- Do not introduce patterns not already present in the codebase unless asked.
+- Confirm the plan before writing production code for anything ambiguous or
+  open-ended. A small, obvious, reversible change doesn't need a checkpoint; a new
+  system, a schema change, or a rewrite does.
+- Surface the ambiguity and ask when the requirements are genuinely unclear. When
+  the context isn't reachable, make small moves to find the boundaries, then
+  report what you found.
+- Say so explicitly when you're uncertain. Give options with tradeoffs and a
+  recommendation, not a survey.
 
-## Subagent Usage
-When to use subagents:
-- 3+ independent tasks with no shared state, touching different files or subsystems.
-- Parallel investigation of unrelated failures.
+## Reach for these
 
-When not to use subagents:
-- Tasks that share state or edit the same files.
-- When the problem is not yet fully understood — explore first, dispatch later.
+Skills fire on their own descriptions. This table is for the situations where the
+right one is easy to miss.
 
-Every subagent dispatch must include: specific scope, clear goal, constraints (what not to change),
-and expected output format. Always review after each subagent completes before dispatching the next.
+| Situation | Skill |
+| :--- | :--- |
+| Something is broken, throwing, failing, or slow | `diagnosing-bugs` — build the failing loop *before* theorising |
+| A change looks safe but touches shared state | `blast-radius` |
+| Work runs unattended, overnight, or across many phases | `show-me-your-work` — a decision trail I can read in the morning |
+| A diff needs more than one pair of eyes | `interrogate` |
+| A plan or a still-vague idea needs sharpening | `grilling` |
+| Prose that ships | `unslop`, then `mehul-voice` for anything in my voice |
+| Writing or editing a skill, `CLAUDE.md`, or `AGENTS.md` | `writing-for-agents` |
 
-## What Not To Do
-- Do not write production code before a plan is confirmed.
-- Do not refactor or restructure working code outside the scope of the current task.
-- Do not introduce a new library without checking if an existing one already covers it.
-- Do not leave documentation out of sync after changing a contract, route, or schema.
-- Do not silently pick a direction on an unclear decision — flag it.
-- Do not skip tests. Ever.
+## Reviewing code
 
-## When Something New Is Learned
-At the end of a session where a non-obvious decision was made, a bug was solved in a surprising
-way, or a new pattern was established:
-- Update docs/patterns.md directly if the learning is clear and reusable.
-- If uncertain whether it belongs, flag it: [PATTERN NOTE: {brief description}]
-- If a structural decision was made, update docs/architecture.md.
+- Read the whole file before commenting on any part of it.
+- Critical first, then important, then minor, and say which is which.
+- Leave working, readable code alone. Introduce a pattern the codebase doesn't
+  already use only when I ask for it.
+
+## Writing for me
+
+- Go back and forth in the conversation by default. A document is what we produce
+  once we agree, not how we get there — writing one early buries the disagreement
+  instead of surfacing it.
+- Pointed over exhaustive. One paragraph I trust beats six files I have to audit.
+- Local files, not web artifacts. Write pages, reports, and write-ups as files on
+  disk (the project, or the scratchpad) and give me the path. Publish a claude.ai
+  Artifact only when I ask for one by name.
+
+## Memory
+
+- Cross-session facts go in the project's auto-memory, not the repo, and not a doc
+  nobody opens again.
+- Convert relative dates to absolute ones.
+
+<!-- marshmallow:adapter:start -->
+@/Users/radiohead/.marshmallow/runtime.md
+<!-- marshmallow:adapter:end -->

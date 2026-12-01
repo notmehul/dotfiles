@@ -1,20 +1,37 @@
 # dotfiles (`~/.config`)
 
-Single source of truth for my macOS setup. The repo lives at `~/.config`; configs
-that tools expect elsewhere (`~/.zshrc`, `~/.gitconfig`, `~/.claude/…`, Cursor) are
-**symlinked** back from here by [`install.sh`](install.sh). Edit the file in this repo →
-the live config updates.
+Single source of truth for my macOS setup. The repo lives at `~/.config`, so anything an
+app reads from `~/.config/<app>` needs no link at all. Configs tools expect **elsewhere**
+(`~/.zshrc`, `~/.gitconfig`, `~/.claude/…`, `~/.codex/…`, Cursor) are symlinked back from
+here by [`install.sh`](install.sh), whose `MANIFEST` is the one list of every such link.
+Edit the file in this repo → the live config updates.
+
+**Allowlist, not blocklist.** [`.gitignore`](.gitignore) ignores everything in `~/.config`
+(`/*`) and opts tracked things back in, so app state (Raycast, fish, locks, caches) can
+never leak into git. Track a new app by adding it to the allowlist; check health any time:
+
+```sh
+./install.sh --check     # every link ok? real files that should be links? unmanaged config?
+```
+
+Conflicts are never resolved silently: a live file that differs from the repo is left alone
+until you pick a side with `--adopt` (live wins) or `--force` (repo wins, live backed up).
+This manifest is what nix-darwin/home-manager will replace one-to-one (`home.file`).
 
 > **Branches:** `macos` (current) · `bspwm` (old Linux setup, archived).
 
 ## Set up a new machine
 
 ```sh
-git clone https://github.com/notmehul/dotfiles.git ~/.config
+# ~/.config usually already exists on a fresh Mac, so `git clone` into it would fail.
+# Check the repo out *around* whatever is there (existing files are kept):
+mkdir -p ~/.config && cd ~/.config
+git init -b macos && git remote add origin https://github.com/notmehul/dotfiles.git
+git fetch origin && git reset --hard origin/macos && git branch -u origin/macos
 git clone <your-agents-repo> ~/.agents   # agent skills (see ~/.agents/README.md)
-cd ~/.config
 brew bundle --file=Brewfile   # install all packages/casks/taps
-./install.sh                  # symlink configs + agent skills into place (backs up anything it replaces)
+./install.sh --check          # see what's out of place (read-only)
+./install.sh                  # symlink configs + agent skills into place (never overwrites a differing file)
 ```
 
 Then recreate the **secrets** (intentionally NOT in the repo — see below).
@@ -42,8 +59,8 @@ set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
 | Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions — via Brewfile, wired in `zsh/zshrc` | — |
 | Window mgmt | `yabai/`, `skhd/`, `sketchybar/` | in-place (already under `~/.config`) |
 | Terminal/prompt | `ghostty/`, `starship.toml` | in-place |
-| Editors | `cursor/settings.json`, `cursor/keybindings.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
-| AI tools | `claude/{CLAUDE.md,settings.json}`, `codex/AGENTS.md` | `~/.claude/`, `~/.codex/` |
+| Editors | `cursor/{settings,keybindings}.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
+| AI tools | `claude/{CLAUDE.md,AGENTS.md,settings.json}`, `cursor/mcp.json` | `~/.claude/`, `~/.codex/AGENTS.md` (same shared `AGENTS.md`), `~/.cursor/mcp.json` |
 | Agent skills | `~/.agents/skills/` (separate repo — see `~/.agents/README.md`) | Codex reads natively; `install.sh` symlinks into `~/.claude/skills` |
 | Misc | `gh/config.yml`, `htop/`, `cmux/` | in-place |
 

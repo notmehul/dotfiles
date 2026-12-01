@@ -1,77 +1,133 @@
 #!/usr/bin/env bash
-# install.sh — link this repo's configs into the locations each tool expects.
-# Idempotent: safe to re-run. On first run it ADOPTS existing home files into
-# the repo; on a fresh machine it just creates the symlinks.
+# install.sh — link this repo's configs into the places tools look for them.
 #
-#   Usage:  ~/.config/install.sh           # link everything
-#           ~/.config/install.sh --dry-run # show what would happen
+# ~/.config IS the repo, so anything an app reads from ~/.config/<app> needs no
+# link at all. This script only handles the files that live OUTSIDE ~/.config
+# (~/.zshrc, ~/.claude/..., Library paths). The MANIFEST below is the single
+# source of truth for those links; nix-darwin/home-manager will replace it 1:1
+# (home.file."<live>".source = mkOutOfStoreSymlink "<repo>").
+#
+#   ./install.sh            link everything; never overwrites a differing file
+#   ./install.sh --check    report-only health check (exit 1 on any problem)
+#   ./install.sh --dry-run  show what would change
+#   ./install.sh --adopt    on conflict, LIVE wins: copy it into the repo, then link
+#   ./install.sh --force    on conflict, REPO wins: back up the live file, then link
 set -euo pipefail
 
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP="$CFG/.install-backups/$(date +%Y%m%d-%H%M%S)"
-DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+CURSOR="$HOME/Library/Application Support/Cursor/User"
 
-say() { printf '%s\n' "$*"; }
-run() { [ "$DRY" = 1 ] && say "  [dry] $*" || eval "$*"; }
+MODE=link
+for a in "$@"; do case "$a" in
+  --check) MODE=check ;; --dry-run) MODE=dry ;; --adopt) MODE=adopt ;; --force) MODE=force ;;
+  -h|--help) sed -n '2,15p' "$0"; exit 0 ;; *) echo "unknown flag: $a" >&2; exit 2 ;;
+esac; done
 
-# link <repo_path> <live_path>
-#   repo missing + live present  -> move live into repo, then symlink
-#   both present                 -> back up live, repo wins, symlink
-#   already correct symlink      -> no-op
+# ── MANIFEST: <path inside repo> <live path> ────────────────────────────────
+# Order matters: a link may point at another link's target (codex reads the
+# same shared AGENTS.md as claude).
+manifest() { cat <<EOF
+zsh/zshrc               $HOME/.zshrc
+zsh/zprofile            $HOME/.zprofile
+bash/bash_profile       $HOME/.bash_profile
+git/config              $HOME/.gitconfig
+claude/AGENTS.md        $HOME/.claude/AGENTS.md
+claude/CLAUDE.md        $HOME/.claude/CLAUDE.md
+claude/settings.json    $HOME/.claude/settings.json
+claude/AGENTS.md        $HOME/.codex/AGENTS.md
+cursor/settings.json    $CURSOR/settings.json
+cursor/keybindings.json $CURSOR/keybindings.json
+cursor/mcp.json         $HOME/.cursor/mcp.json
+EOF
+}
+
+BAD=0
+say()  { printf '%s\n' "$*"; }
+act()  { [ "$MODE" = dry ] && say "  [dry] $*" || eval "$*"; }
+real() { python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$1"; }
+
+# link <repo_rel> <live>
 link() {
-  local repo="$1" live="$2"
-  run "mkdir -p \"$(dirname "$repo")\" \"$(dirname "$live")\""
-  if [ -L "$live" ] && [ "$(readlink "$live")" = "$repo" ]; then
-    say "✓ $live"; return
+  local repo="$CFG/$1" live="$2" state
+  if   [ -L "$live" ] && [ "$(readlink "$live")" = "$repo" ];                  then state=ok
+  elif [ -L "$live" ] && [ -e "$live" ] && [ "$(real "$live")" = "$(real "$repo" 2>/dev/null)" ]; then state=equivalent
+  elif [ -L "$live" ] && [ ! -e "$live" ];                                     then state=dangling
+  elif [ -L "$live" ];                                                         then state=elsewhere
+  elif [ ! -e "$live" ] && [ -e "$repo" ];                                     then state=missing
+  elif [ ! -e "$live" ] && [ ! -e "$repo" ];                                   then state=absent
+  elif [ -e "$live" ] && [ ! -e "$repo" ];                                     then state=adoptable
+  elif cmp -s "$live" "$repo";                                                 then state=identical
+  else state=conflict; fi
+
+  case "$state" in
+    ok)         say "✓ $live"; return ;;
+    absent)     say "✗ $live  (neither repo nor live exists: $1)"; BAD=1; return ;;
+  esac
+  if [ "$MODE" = check ]; then
+    case "$state" in
+      equivalent) say "~ $live  (points to the same file, via another path)" ;;
+      conflict)   say "✗ $live  DIFFERS from repo $1  → run --adopt (live wins) or --force (repo wins)"; BAD=1 ;;
+      *)          say "✗ $live  [$state]"; BAD=1 ;;
+    esac; return
   fi
-  if [ ! -e "$repo" ] && [ -e "$live" ]; then           # adopt
-    run "mv \"$live\" \"$repo\""
-  elif [ -e "$repo" ] && [ -e "$live" ]; then            # repo wins, back up live
-    run "mkdir -p \"$BACKUP$(dirname "$live")\""
-    run "mv \"$live\" \"$BACKUP$live\""
-  fi
-  run "ln -sfn \"$repo\" \"$live\""
+
+  act "mkdir -p \"$(dirname "$repo")\" \"$(dirname "$live")\""
+  case "$state" in
+    missing|dangling|equivalent) ;;
+    identical)  act "rm \"$live\"" ;;
+    adoptable)  act "mv \"$live\" \"$repo\"" ;;
+    elsewhere)  if [ "$MODE" = force ] || [ "$MODE" = adopt ]; then act "rm \"$live\""
+                else say "✗ $live  is a symlink to $(readlink "$live"), not the repo → use --force"; BAD=1; return; fi ;;
+    conflict)
+      if   [ "$MODE" = adopt ]; then act "cp \"$live\" \"$repo\"" ; act "rm \"$live\""; say "  (adopted live version into repo — review with git diff)"
+      elif [ "$MODE" = force ]; then act "mkdir -p \"$BACKUP$(dirname "$live")\""; act "mv \"$live\" \"$BACKUP$live\""; say "  (live backed up to $BACKUP)"
+      else say "✗ $live  DIFFERS from repo $1 — not touching it. Use --adopt (live wins) or --force (repo wins)"; BAD=1; return; fi ;;
+  esac
+  act "ln -sfn \"$repo\" \"$live\""
   say "→ $live -> $repo"
 }
 
-CURSOR="$HOME/Library/Application Support/Cursor/User"
+say "Linking from $CFG  (mode: $MODE)"
+while read -r r l; do [ -n "$r" ] && link "$r" "$l"; done < <(manifest | sed -E 's/[[:space:]]+/ /;s/^([^ ]+) (.*)$/\1 \2/')
 
-say "Linking dotfiles from $CFG ..."
-# shell
-link "$CFG/zsh/zshrc"           "$HOME/.zshrc"
-link "$CFG/zsh/zprofile"        "$HOME/.zprofile"
-link "$CFG/bash/bash_profile"   "$HOME/.bash_profile"
-# git — repo file lives at the XDG path git already reads ($CFG/git/config),
-# but we also link ~/.gitconfig for tools that look there explicitly.
-link "$CFG/git/config"          "$HOME/.gitconfig"
-# AI tools
-link "$CFG/claude/CLAUDE.md"    "$HOME/.claude/CLAUDE.md"
-link "$CFG/claude/settings.json" "$HOME/.claude/settings.json"
-link "$CFG/codex/AGENTS.md"     "$HOME/.codex/AGENTS.md"
-link "$CFG/cursor/settings.json"     "$CURSOR/settings.json"
-link "$CFG/cursor/keybindings.json"  "$CURSOR/keybindings.json"
-
-# Agent skills: the canonical pool is its own repo at ~/.agents/skills, read
-# natively by Codex. Claude only reads ~/.claude/skills, so symlink
-# each skill there. Idempotent; also covers skills the `skills` CLI installs
-# globally without creating the Claude symlink (vercel-labs/skills#851).
+# ── Agent skills: ~/.agents/skills is its own repo; Claude only reads ~/.claude/skills
 AGENTS_SKILLS="$HOME/.agents/skills"
 if [ -d "$AGENTS_SKILLS" ]; then
-  say "Linking agent skills into ~/.claude/skills ..."
-  run "mkdir -p \"$HOME/.claude/skills\""
+  [ "$MODE" = check ] || say "Linking agent skills into ~/.claude/skills ..."
+  [ "$MODE" = check ] || act "mkdir -p \"$HOME/.claude/skills\""
+  miss=0
   for s in "$AGENTS_SKILLS"/*/; do
     name="$(basename "$s")"; dest="$HOME/.claude/skills/$name"
-    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "../../.agents/skills/$name" ]; then
-      say "✓ skill $name"; continue
+    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "../../.agents/skills/$name" ]; then continue; fi
+    if [ -d "$dest" ] && [ ! -L "$dest" ]; then            # a real directory: a copy, not a link
+      if diff -rq "$dest" "$s" >/dev/null 2>&1; then
+        if [ "$MODE" = check ]; then say "✗ skill $name is a copy (identical) — run install.sh to link it"; miss=1; BAD=1; continue; fi
+        act "rm -rf \"$dest\""                              # identical copy: safe to replace
+      else say "✗ skill $name is a real dir that DIFFERS from ~/.agents — resolve by hand"; miss=1; BAD=1; continue; fi
     fi
-    run "ln -sfn \"../../.agents/skills/$name\" \"$dest\""
-    say "→ skill $name"
+    if [ "$MODE" = check ]; then say "✗ skill $name not linked"; miss=1; BAD=1; continue; fi
+    act "ln -sfn \"../../.agents/skills/$name\" \"$dest\""; say "→ skill $name"
   done
+  # dangling skill links (skill deleted from ~/.agents)
+  for d in "$HOME"/.claude/skills/*; do
+    [ -L "$d" ] && [ ! -e "$d" ] && { say "✗ dangling skill link $d"; BAD=1; [ "$MODE" = check ] || act "rm \"$d\""; }
+  done
+  [ "$MODE" = check ] && [ "$miss" = 0 ] && say "✓ agent skills"
 else
-  say "(skip skills: ~/.agents not cloned — git clone it for shared agent skills)"
+  say "(skip skills: ~/.agents not cloned)"
+fi
+
+# ── Coverage: what lives in ~/.config but is neither tracked nor known state?
+if [ "$MODE" = check ] && git -C "$CFG" rev-parse >/dev/null 2>&1; then
+  say ""; say "Ignored by the allowlist (app state — fine unless you meant to track it):"
+  git -C "$CFG" status --short --ignored | sed -n 's/^!! /  /p'
+  say ""; say "Real config files outside the repo that no link manages:"
+  for f in "$HOME/.codex/config.toml" "$HOME/.npmrc" "$HOME/.ssh/config" "$HOME/.aws/config"; do
+    [ -f "$f" ] && [ ! -L "$f" ] && say "  $f"
+  done
 fi
 
 say ""
-say "Done. Backups (if any) in: $BACKUP"
-say "Next: install packages with  ->  brew bundle --file=$CFG/Brewfile"
-say "Secrets are NOT managed here — see README.md to recreate them."
+if [ "$MODE" = check ]; then [ "$BAD" = 0 ] && say "All good." || { say "Problems found."; exit 1; }
+else say "Done. Next: brew bundle --file=$CFG/Brewfile   (secrets are not managed here — see README.md)"; [ "$BAD" = 0 ] || exit 1; fi

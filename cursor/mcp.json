@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "marshmallow": {
+      "command": "${userHome}/.local/bin/python3",
+      "args": [
+        "${userHome}/.local/share/marshmallow/scripts/mcp_server.py"
+      ],
+      "env": {
+        "MARSHMALLOW_HOME": "${userHome}/.marshmallow"
+      }
+    },
+    "rea": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "rea-agents@6.7.0",
+        "mcp"
+      ],
+      "env": {
+        "HOPPER_LAUNCHER_PATH": "/Users/radiohead/Applications/Hopper Disassembler.app/Contents/MacOS/hopper"
+      }
+    }
+  }
+}
