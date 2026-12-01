@@ -41,8 +41,10 @@ Then recreate the **secrets** (intentionally NOT in the repo — see below).
 ./maintenance.sh --dry-run  # preview, change nothing
 ```
 
-See [`docs/changelog.md`](docs/changelog.md) for the full record of how this repo was
-set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
+See [`docs/2026-12-nix-darwin-migration.md`](docs/2026-12-nix-darwin-migration.md) for the full record of the
+nix-darwin migration (every decision, what was and was not done, and why),
+[`docs/changelog.md`](docs/changelog.md) for the earlier overhaul of this repo, and
+[`docs/python.md`](docs/python.md) for the Python/uv workflow.
 
 ## What's tracked
 

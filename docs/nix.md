@@ -1,5 +1,8 @@
 # nix-darwin migration plan
 
+The full story (timeline, decisions with alternatives, what was not done, problems and fixes, open items) is in
+[`2026-12-nix-darwin-migration.md`](2026-12-nix-darwin-migration.md). This file is the short reference.
+
 Flake lives in `nix/`. One flake, one entry per Mac (`nix/hosts/<LocalHostName>.nix`).
 Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 `.install-backups/pre-nix-*/` (stock /etc files, `defaults` exports, Brewfile, launchctl list).
@@ -32,7 +35,7 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
    `sudo darwin-rebuild switch --flake ~/.config/nix#radiobread` (git add new files first).
 4. DONE. Homebrew into Nix (`nix/modules/darwin/homebrew.nix`; the old Brewfile is gone, see git history): taps (all 6, incl. git-URL ones), brews, casks, masApps. Remove the Brewfile dump from the
    `brew()` wrapper in `zsh/zshrc` and from `maintenance.sh`, so Nix is the only list.
-5. DONE. home-manager owns the 12 symlinks, the codex git filter and the agent-skills links (`nix/modules/home/files.nix`). `install.sh` is retired (git history).
+5. DONE. home-manager owns the 13 symlinks, the codex git filter and the agent-skills links (`nix/modules/home/files.nix`). `install.sh` is retired (git history).
 6. `system.defaults` (audit first, declare only checked keys); services to launchd one at a time.
 7. DONE. CLI tools moved from Homebrew/uv/npm/bun to Nix (two switches: Nix copies added first, Homebrew copies
    uninstalled, then `homebrew.nix` trimmed, because `cleanup = "check"` aborts on undeclared packages). Casks, fonts,
