@@ -64,6 +64,14 @@
       ShowDate = 0; # when there is room
     };
 
+    WindowManager = {
+      GloballyEnabled = false; # Stage Manager off (yabai tiles windows)
+      EnableStandardClickToShowDesktop = true;
+      AppWindowGroupingBehavior = true;
+    };
+
+    hitoolbox.AppleFnUsageType = "Show Emoji & Symbols"; # press Fn / globe
+
     # Keys nix-darwin has no dedicated option for.
     CustomUserPreferences.NSGlobalDomain = {
       "com.apple.mouse.scaling" = 2.5;
