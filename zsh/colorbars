@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+# colorbars - smpte color bars in sh
+# http://git.io/colorbars
+#
+# Escape sequences are inlined (setab 0-7 = ESC[40m..ESC[47m, reset = ESC[0m)
+# instead of calling tput per cell — the original forked ~250 processes and
+# took ~0.7s per shell startup; this is a single printf.
+
+e=$(printf '\033')
+top="           ${e}[47m        ${e}[43m        ${e}[46m        ${e}[42m        ${e}[45m        ${e}[41m        ${e}[44m        ${e}[0m"
+mid="           ${e}[44m        ${e}[40m        ${e}[45m        ${e}[40m        ${e}[46m        ${e}[40m        ${e}[47m        ${e}[0m"
+bot="           ${e}[44m          ${e}[47m          ${e}[45m          ${e}[40m                          ${e}[0m"
+
+out="
+$top"
+for y in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+  out="$out
+$top"
+done
+out="$out
+$mid
+$mid"
+for y in 0 1 2 3 4; do
+  out="$out
+$bot"
+done
+
+printf '%s\n\n' "$out"

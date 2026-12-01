@@ -26,7 +26,7 @@ command -v uv   >/dev/null && { step "uv cache prune";  run "uv cache prune"; }
 command -v bun  >/dev/null && { step "bun cache";       run "bun pm cache rm"; }
 command -v brew >/dev/null && { step "brew cleanup";    run "brew cleanup -s"; run "brew autoremove"; }
 command -v pod  >/dev/null && { step "cocoapods cache"; run "pod cache clean --all"; }
-command -v brew >/dev/null && { step "Brewfile sync";   run "brew bundle dump --force --file=\"$(dirname "$0")/Brewfile\""; }
+command -v brew >/dev/null && { step "Brewfile sync";   run "brew bundle dump --force --no-vscode --file=\"$(dirname "$0")/Brewfile\""; }
 
 # brew cleanup prunes old versioned kegs; if a dependency was upgraded but its
 # dependent wasn't rebuilt, that dependent now points at a deleted .dylib and will
