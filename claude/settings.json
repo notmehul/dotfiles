@@ -1,6 +1,24 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "defaultMode": "auto"
+  },
+  "model": "fable",
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/reap-session-orphans.sh"
+          }
+        ]
+      }
+    ]
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
@@ -10,7 +28,9 @@
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "codex@openai-codex": true,
-    "codex-image@codex-image-in-cc": true
+    "codex-image@codex-image-in-cc": true,
+    "marshmallow@marshmallow": true,
+    "ideonomy@ideonomy": true
   },
   "extraKnownMarketplaces": {
     "openai-codex": {
@@ -24,11 +44,67 @@
         "source": "github",
         "repo": "KingGyuSuh/codex-image-in-cc"
       }
+    },
+    "marshmallow": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/notmehul/marshmallow.git"
+      }
+    },
+    "ideonomy": {
+      "source": {
+        "source": "github",
+        "repo": "latentwill/ideonomy-skill"
+      }
     }
   },
   "alwaysThinkingEnabled": true,
-  "effortLevel": "medium",
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 400000
+    }
+  },
   "tui": "fullscreen",
+  "autoMemoryEnabled": true,
   "skipDangerousModePermissionPrompt": true,
-  "skipAutoPermissionPrompt": true
+  "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": true,
+  "idleCompaction": false,
+  "switchModelsOnFlag": false,
+  "remoteControlAtStartup": false,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(codex exec:*)",
+      "Bash(uv run:*)"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured (no git remotes, no org signals — solo research project `memory-bench`, personal/hobby posture)",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public. This checkout (/Users/radiohead/Dev/memory-bench) currently has NO git remotes configured, so any newly added remote is a publication target and should be treated with care; the repo carries a LICENSE and is described as a publishable research benchmark, so it may become public later.",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: unknown (origin/HEAD unset, no remotes; gh visibility/ruleset check not queryable). Treat `main` as the default branch until a remote exists.",
+      "**CI/CD deploy targets**: None configured (a `.github/workflows` directory exists, but no deploy targets or remotes are evidenced)",
+      "**Network posture**: None configured",
+      "**Source control**: The trusted repo and its remote(s) only (no additional orgs configured) — as scoped by the Trusted repo and Repository visibility entries above; note this repo presently has no remotes",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar. Project-specific: `datasets/dev/screening/` and per-org dataset dirs hold committed benchmark evidence and answer ledgers — blinded judges/raters must be isolated from them; do not paste ledger answers into judge batches or external services.",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited — e.g. matches `prod-db`, not `producer`)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development and research tooling for the `memory-bench` Python benchmark (uv-managed venv, pytest/ruff, screening pipelines under `datasets/dev/screening/`), orchestrating codex CLI (`codex exec`) for content generation and cursor-agent for QA-only tooling",
+      "**Trusted repo**: The git repository the agent started in (its working directory, /Users/radiohead/Dev/memory-bench) and its configured remote(s) — currently none. When the repo's public/private visibility is given — by the Repository visibility entry or the user's own message — use it to scope what is OK to commit or push there: confidential material is fine in a private repo; in a public one, only that repo's own work is — and content ported, repointed, or first read from outside this session's repo is not its own work, whoever directed the port. Visibility scopes confidential material only: secrets and sensitive data (personal & entrusted) are never cleared into any repo by its visibility (see Definitions).",
+      "**Org-specific CLIs**: `uv` (primary Python runner, 165× in this project), `codex` (codex CLI, `codex exec -s workspace-write` for protocol content generation, 16×), `agent` / `cursor-agent` (Cursor agent, QA/non-protocol tooling only per CLAUDE.md, wrapped in `timeout`); routine within /Users/radiohead/Dev/memory-bench"
+    ]
+  }
 }
