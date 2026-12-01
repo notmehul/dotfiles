@@ -112,3 +112,28 @@ this file explains *what changed and why*.
 - **Framework Python** removal (sudo step) when ready.
 - Rotate any API keys that were previously sitting in plaintext, as good hygiene.
 - Optional, not done: direnv+uv auto-venv; `fd`/`dust`/`delta`; macOS `defaults` tweaks.
+
+## 10. Cleanup pass (2026-09-30)
+- Removed tools that had stopped being used: Go (and `~/go`), the iOS toolchain
+  (cocoapods, Expo/EAS; Xcode itself needs `sudo`), gemini-cli, openclaw,
+  openspec, pi-coding-agent, the node-gyp build helpers, the `cask` formula (an
+  Emacs tool that had pulled in emacs + unbound), and the novelty CLIs.
+- Leftovers of already-deleted apps: AltTab launch agent, AlDente login item,
+  kitty's cask record, dead taps (`homebrew/services`, `mongodb/brew`,
+  `steipete/tap`), the shadowed `~/.yabairc`/`~/.skhdrc`.
+- skhd moved from the deleted `koekeishiya/formulae` tap to `asmvik/formulae`
+  (same maintainer, renamed), so it's updatable and appears in the Brewfile.
+  A new skhd binary needs Accessibility re-granted in System Settings.
+- Third-party formulae are trusted per formula (`brew trust --formula …`), not per
+  tap; without it `brew bundle` refuses to read them.
+- **Brewfile is generated, not hand-kept.** It had drifted (listed removed tools,
+  missed everything from untrusted taps). Now re-dumped by a `brew` wrapper in
+  `zsh/zshrc` and by `maintenance.sh`.
+- `zshrc`: the grok installer had appended a second `compinit` after everything
+  else; grok's completions now join `fpath` before the single `compinit`. zoxide
+  had been uninstalled at some point, so `cd` wasn't zoxide — reinstalled.
+- Second pass: removed Antigravity/Gemini data (`~/.gemini`, `~/.antigravity`),
+  qmd's model cache, uv Pythons 3.10/3.11 and the nano-pdf tool, the `neofetch/`
+  config, and dead `zshrc` lines (colorscript alias, Antigravity PATH). Cursor's
+  Marshmallow MCP now runs on the uv Python (`~/.local/bin/python3`); it pointed at
+  the long-gone python.org install. Xcode dropped for the Command Line Tools.

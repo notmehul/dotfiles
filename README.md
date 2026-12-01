@@ -36,16 +36,16 @@ set up, and [`docs/python.md`](docs/python.md) for the Python/uv workflow.
 | --- | --- | --- |
 | Shell | `zsh/zshrc`, `zsh/zprofile`, `bash/bash_profile` | `~/.zshrc`, `~/.zprofile`, `~/.bash_profile` |
 | Git | `git/config`, `git/ignore` | `~/.gitconfig` (also read via XDG) |
-| Packages | `Brewfile`, `packages.md` | — (run `brew bundle` / reinstall globals) |
+| Packages | `Brewfile` (formulae, casks, uv tools, npm globals; kept in sync automatically), `packages.md` | — (run `brew bundle`) |
 | Python | `uv/uv.toml` (uv manages Python — see `docs/python.md`) | in-place |
 | Scripts/docs | `install.sh`, `maintenance.sh`, `docs/` | — |
 | Shell tooling | fzf, atuin, bat, duf, zoxide + zsh-autosuggestions/fast-syntax-highlighting/completions — via Brewfile, wired in `zsh/zshrc` | — |
 | Window mgmt | `yabai/`, `skhd/`, `sketchybar/` | in-place (already under `~/.config`) |
-| Terminal/prompt | `kitty/`, `starship.toml` | in-place |
+| Terminal/prompt | `ghostty/`, `starship.toml` | in-place |
 | Editors | `cursor/settings.json`, `cursor/keybindings.json` | Cursor → `~/Library/Application Support/Cursor/User/` |
 | AI tools | `claude/{CLAUDE.md,settings.json}`, `codex/AGENTS.md` | `~/.claude/`, `~/.codex/` |
-| Agent skills | `~/.agents/skills/` (separate repo — see `~/.agents/README.md`) | Codex/OpenCode read natively; `install.sh` symlinks into `~/.claude/skills` |
-| Misc | `gh/config.yml`, `opencode/`, `openspec/`, `htop/`, `neofetch/`, `cmux/` | in-place |
+| Agent skills | `~/.agents/skills/` (separate repo — see `~/.agents/README.md`) | Codex reads natively; `install.sh` symlinks into `~/.claude/skills` |
+| Misc | `gh/config.yml`, `htop/`, `cmux/` | in-place |
 
 ## Secrets — recreate per device (never committed)
 
@@ -65,7 +65,6 @@ Other per-device secrets (recreate via each tool, not stored here):
 | `rclone/rclone.conf` | `rclone config` |
 | `~/.codex/auth.json` | sign in to Codex |
 | `~/.claude/settings.local.json` | recreated by Claude Code |
-| `opencode/antigravity-accounts.json` | re-auth in OpenCode |
 | `zed/settings.json` (context7 key, inline) | local-only; Zed lacks reliable env-var support |
 
 ## ⚠️ Not portable / kept local-only
@@ -76,12 +75,11 @@ machine-specific state — recreate or hand-edit them per machine:
 - **`~/.codex/config.toml`** — secrets now externalized to `.env` (`TYPMO_API_KEY`,
   `CONTEXT7_API_KEY`); file stays local-only because it also has a per-machine
   `[projects.*]` trust list and tool-managed plugin/marketplace state.
-- **`~/.gemini/settings.json`** — Notion token externalized to `${NOTION_API_KEY}`.
 - **`zed/settings.json`** — context7 key still inline (Zed lacks reliable env-var
   expansion for extension settings); kept local-only. Rotate if ever exposed.
 
 **Things that simply can't live here (reinstall, don't symlink):**
-- Global packages — `npm i -g …` / `bun add -g …`; see `packages.md`.
+- Global packages — npm globals and uv tools are listed in the `Brewfile`, so `brew bundle` reinstalls them; see `packages.md`.
 - Runtime/version managers: uv-managed Pythons (`uv python install`). Node is Homebrew-provided.
 - App state/caches: `~/.claude/{projects,sessions,plugins,…}`, `~/.codex/{sessions,sqlite,…}`,
   `raycast/extensions`, `zed/embeddings`. All gitignored.
@@ -91,7 +89,7 @@ machine-specific state — recreate or hand-edit them per machine:
 - **Cursor atomic-save caveat:** Cursor may replace the symlinked `settings.json` with a
   real file on save. If your changes stop syncing to the repo, re-run `./install.sh`.
 - **Agent skills:** consolidated to a single canonical pool at **`~/.agents/skills`** (its
-  own git repo), read natively by Codex and OpenCode and symlinked into `~/.claude/skills`
+  own git repo), read natively by Codex and symlinked into `~/.claude/skills`
   by `install.sh`. The old drifted per-tool copies (`opencode/skill/`, `~/.codex/skills/`)
   are gone. See `~/.agents/README.md` for the layout and how to reproduce third-party skills.
 - **Python:** consolidated onto uv (3.12 default) — see `docs/python.md`. One step left:
