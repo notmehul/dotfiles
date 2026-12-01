@@ -23,7 +23,7 @@ file carries the user.
 | `gh`, `rclone`, Codex, Claude Code, Cursor logins | tokens live in each tool | `gh auth login`, `rclone config`, sign in |
 | rustup | its installer owns `~/.cargo`, `~/.rustup` | `curl https://sh.rustup.rs -sSf \| sh` (`zsh/zshenv` already sources `~/.cargo/env`) |
 | grok, cursor-agent, claude (native installs) | self-updating tools with their own installers | their install one-liners |
-| yabai, skhd, borders, sketchybar services | the switch installs the binaries, but their launchd plists are hand-made and NOT in the flake, so nothing starts them | `yabai --install-service && yabai --start-service`, same for `skhd`; `brew services start borders sketchybar`. Then grant Accessibility (and Screen Recording) in System Settings > Privacy & Security. Untested on a fresh Mac. |
+| yabai, skhd permissions | the switch installs the binaries and declares their launchd services (`nix/modules/darwin/services.nix`; they wait for the binary, then start), but macOS permissions can never be declared | Grant Accessibility to yabai and skhd (and Screen Recording where asked) in System Settings > Privacy & Security. Do not run `--install-service` or `brew services` for these four. Untested on a fresh Mac. |
 | Login items (NothingBar, BetterDisplay) | not declared | System Settings > General > Login Items |
 | Python | uv manages it | `uv python install 3.12 --default --preview` |
 | FileVault, firewall | deliberately not managed | FileVault on, firewall off |

@@ -15,7 +15,7 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 | Branches | nixpkgs-unstable + nix-darwin master + home-manager master | 26.05 is out of support at the end of 2026; 26.11 has no darwin channel or nix-darwin branch yet. Move all three together later. |
 | Homebrew | `nix-homebrew` installs and pins it (`autoMigrate` adopted the existing install); nix-darwin `homebrew` module declares what is in it; `cleanup = "check"`, never `"zap"` | zap can delete App Store apps managed by `mas`; a fresh Mac needs no Homebrew installer |
 | CLI tools | nixpkgs via home-manager (`modules/home/packages.nix`) | one list, same on every Mac |
-| Services (yabai, skhd, borders, sketchybar) | stay on Homebrew + current plists | avoids a second yabai; revisit in phase 6 |
+| Services (yabai, skhd, borders, sketchybar) | binaries on Homebrew; launchd jobs declared in `modules/darwin/services.nix` (`launchd.user.agents`, same labels as the old plists) | a new Mac needs no hand-made plists; nix-darwin's `services.yabai` would start a second copy. Do not use `brew services` for them |
 | Dotfile links | home-manager `mkOutOfStoreSymlink` to `~/.config` | live edits, same as install.sh did |
 | Secrets | `~/.config/.env`, untracked | the Nix store is world-readable; flakes only see tracked files |
 | `mac-app-util` | not used | caused macOS 27 activation failures; home-manager/nix-darwin copy apps natively |

@@ -312,7 +312,7 @@ Research (web) and matching to the machine produced the plan in `docs/nix.md`. K
 | Homebrew first on PATH via `brew shellenv` | Kept; safe until tools move |
 | The `brew()` wrapper and `maintenance.sh` re-dump the Brewfile | Removed at cutover so Nix is the only list |
 | Taps unknown to nix would be untapped | All six declared (git-URL ones included) |
-| Hand-made WM plists; `services.yabai` would start a second copy | Left alone; revisit later (still open) |
+| Hand-made WM plists; `services.yabai` would start a second copy | Resolved in generation 7: `launchd.user.agents` with the old labels, so the switch unloads the old job and loads the new one (section 9.1 item 1) |
 | Home Manager refuses to overwrite existing files | `backupFileExtension = "pre-nix"`; `programs.zsh/git` off |
 | No `sudo_local` | Declared (`touchIdAuth`, `reattach`), never hand-written |
 | Dock and other keys not captured | Audit first; declare only checked keys |
@@ -467,7 +467,7 @@ What was actually checked, so a future reader knows how much to trust each claim
 | `cleanup = "zap"` or `"uninstall"` | Can remove App Store apps or silently remove hand-installed things. |
 | `programs.zsh` / `programs.git` in Home Manager | Would generate files this repo owns. |
 | `mac-app-util` | Broke on macOS 27. |
-| Declare the yabai, skhd, borders, sketchybar **launchd services** | The user chose to keep Homebrew binaries and the existing plists. Consequence: see 9.1, a new Mac does not start them. nix-darwin has `services.yabai`/`services.skhd`; enabling them next to the old plists would start two copies. |
+| nix-darwin's `services.yabai` / `services.skhd` modules | They install nixpkgs binaries and would start a second copy beside the Homebrew ones. (Declaring the launchd jobs themselves was first skipped, then done in generation 7: see 9.1 item 1.) |
 | Power and sleep, screen saver, lock password, menu-bar icons, highlight colour, Control Center, timezone, key mappings, Dock pinned apps, `spans-displays`, `NSUserKeyEquivalents`, default-app handlers (`duti`), hostname | Not deliberately set, per-host, fragile, or no safe declarative form. Their live values stay whatever the OS or user sets. |
 | `rustup` in Nix | Earlier suggested, then reversed: it was already installed through its own installer, which owns `~/.cargo` and `~/.rustup` and edits shell startup; mixing would give two toolchain managers. `zsh/zshenv` sources `~/.cargo/env` if present. |
 | `claude`, `cursor-agent`, `grok` in Nix | Self-updating; would be frozen and stale. |
@@ -475,7 +475,7 @@ What was actually checked, so a future reader knows how much to trust each claim
 | `ffmpeg-full` | Heavy closure. |
 | Rotate leaked keys | User will do it after the work (Context7, Sanity, Groq). |
 | Remove the Google updater agents | They keep Chrome patched; Chrome is installed. |
-| Fix skhd's boot race with Finder | launchd restarts it each time; left for Nix-managed services. |
+| Fix skhd's boot race with Finder | launchd restarts it each time (KeepAlive on crash is kept in the declared job). |
 | Python.framework removal | Already gone. |
 | Remove `~/Dev/memory-bench` source | The user only named data directories. |
 | `sudo mas upgrade` (Telegram, WhatsApp, uBlock) | Needs a password; user runs it. |
@@ -487,12 +487,18 @@ What was actually checked, so a future reader knows how much to trust each claim
 
 ### 9.1 Known gaps and risks
 
-1. **The window-manager services are not reproducible.** A new Mac gets the four binaries from the
-   switch, but their launchd plists (`com.asmvik.yabai`, `com.koekeishiya.skhd`,
-   `homebrew.mxcl.borders`, `sh.brew.sketchybar`, hand-made, in `~/Library/LaunchAgents`) are not in
-   the repo, so nothing starts them. `docs/new-mac.md` and the bootstrap output list the manual
-   commands. Declaring them (for example `launchd.user.agents`) is the obvious follow-up. Accessibility
-   and Screen Recording grants can never be automated.
+1. **Window-manager services (was a gap, fixed in generation 7).** The four launchd plists
+   (`com.asmvik.yabai`, `com.koekeishiya.skhd`, `homebrew.mxcl.borders`, `sh.brew.sketchybar`) were
+   hand-made, so they were not in the repo and a new Mac would not have started the tools. They are
+   now declared in `nix/modules/darwin/services.nix` (`launchd.user.agents`) with the same labels, so
+   the switch unloads the old job and loads the new one. Binaries stay on Homebrew. Each job runs
+   `sh -c 'until [ -x BIN ]; do sleep 2; done; exec BIN'` because nix-darwin loads user agents
+   *before* Homebrew installs the binary on a fresh Mac. (`/bin/wait4path` was tried first and
+   rejected after a test: it waits for mounts and did not notice a file appearing.) Borders and
+   sketchybar logs moved from `/opt/homebrew/var/log/...` to `/tmp/<name>_<user>.{out,err}.log`, like
+   yabai and skhd. Still manual and impossible to declare: Accessibility / Screen Recording grants
+   (macOS TCC). Do not use `brew services` or `yabai --install-service` for these four. Not tested on
+   a fresh Mac.
 2. **`bootstrap.sh` has been dry-run only.** The first real fresh-Mac run is the true test, including
    `nix-homebrew` installing Homebrew from nothing (this Mac used `autoMigrate`).
 3. **Login items** (NothingBar, BetterDisplay) are not declared.
@@ -557,8 +563,7 @@ What was actually checked, so a future reader knows how much to trust each claim
    files, `~/.openclaw`), old plists, `~/colorbars`, `~/.bun/bin/{bun,bunx}` and `.zshenv.pre-nix`.
 4. **Local-only work:** decide what to do with repos that have no remote and with the archived
    `notmehul.github.io`.
-5. **Decide on the services:** declare the yabai, skhd, borders and sketchybar launchd services in
-   Nix (so a new Mac is complete), or accept the manual start steps.
+5. ~~Decide on the services~~ Done: declared in `services.nix` (generation 7).
 6. **Run `bootstrap.sh` on the second Mac** and fix whatever it exposes; update `docs/new-mac.md`.
 7. **Disable SIP** whenever wanted (yabai window opacity and move-to-space bindings need it).
 8. **Later:** move nixpkgs, nix-darwin and Home Manager to 26.11 together once nix-darwin has

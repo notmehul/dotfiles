@@ -4,6 +4,7 @@
     ./nix.nix
     ./homebrew.nix
     ./defaults.nix
+    ./services.nix
   ];
 
   system.primaryUser = user;
