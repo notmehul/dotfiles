@@ -1,6 +1,6 @@
 # The 2026-12-01 migration: from a 5-year-old Mac to a reproducible nix-darwin setup
 
-This is the long-term record of one working session (Tuesday 1 December 2026, about 15:51 to 19:15
+This is the long-term record of one working session (Tuesday 1 December 2026, about 15:51 to 19:35
 IST) in which a five-year-old work and college MacBook (`radiobread`, user `radiohead`,
 macOS 27.2.1, Apple silicon) was cleaned to a known state and then put under one git repo that
 drives nix-darwin and Home Manager. It records what was found, what was decided and why, what was
@@ -60,6 +60,8 @@ dry-run only, because there is no fresh Mac to run it on. Section 9 lists the kn
 | 18:57 | Generation 5 ("switch A"): CLI tools added to Nix, zsh cleaned. |
 | 19:06 | Generation 6 ("switch B"): Homebrew trimmed, `nix-homebrew` added. |
 | 19:15 | This document. |
+| 19:30 | **Generation 7: WM launchd services declared** (`services.nix`). |
+| 19:31 | Verified after the switch; login items reviewed (section 5.9). |
 
 ## 3. Where we started (audit findings)
 
@@ -375,6 +377,55 @@ After this, Homebrew held 16 formulae.
   the four WM services are running.
 - Docs updated; the `nix flake update` instructions corrected (commit `48de8a3`).
 
+### 5.9 Declaring the window-manager services (19:15 to 19:35)
+
+Triggered by the question "why are yabai and skhd not reproducible?". The honest answer: configs and
+binaries were, but the four launchd plists (`com.asmvik.yabai`, `com.koekeishiya.skhd`,
+`homebrew.mxcl.borders`, `sh.brew.sketchybar`) and the macOS permissions were not.
+
+**Design (commit `8fcc055`).** `nix/modules/darwin/services.nix` declares the four jobs with
+`launchd.user.agents`, using the **same labels** as the old plists. nix-darwin's activation then
+unloads the old job, replaces the file and loads the new one, so there is no second copy. Binaries stay
+on Homebrew. `services.yabai` / `services.skhd` were not used (they would run nixpkgs builds).
+
+**Ordering problem and the wrapper.** nix-darwin's `userLaunchd` activation runs *before* `homebrew`
+activation, so on a fresh Mac the jobs load before the binaries exist. Each job therefore runs
+`/bin/sh -c 'until [ -x BIN ]; do /bin/sleep 2; done; exec BIN'`; `exec` keeps the PID, so launchd and
+macOS see the real binary.
+
+- `/bin/wait4path` was tried first and **rejected after a throwaway-job test**: it waits for mounts and
+  did not notice a file appearing within 3 seconds. The polling loop was tested the same way
+  (waiting, then exec'd, then booted out).
+- The generated plists were diffed against the old ones: identical except `ProgramArguments`, and the
+  borders and sketchybar log paths (now `/tmp/<name>_<user>.{out,err}.log`, like yabai and skhd).
+- A heredoc test file came out empty because `cat` is aliased to `bat` in the agent shell; the file was
+  written with Python instead. (Same lesson as in 9.3.)
+
+**Result.** The user ran `sudo darwin-rebuild switch --flake ~/.config/nix#radiobread` (**generation 7**,
+19:30). Verified afterwards: the four processes run once each (all started at 19:30:33), all four
+labels are loaded in `launchctl list`, `~/Library/LaunchAgents` holds the four declared plists plus the
+Google updater files, the borders and sketchybar logs are empty, and skhd's error log is the old
+17:27 Finder race message. The user reported that it "ran properly"; no Accessibility re-grant was needed (the `exec`'d process
+is still the real binary). Hotkeys were not separately re-tested by the agent.
+
+**Login items review.** After the switch, System Settings > General > Login Items showed ten rows
+named `sh`. macOS names a background item after its executable, so any job started through `/bin/sh`
+shows as `sh`. They are:
+
+| Rows | What they are | Verdict |
+|---|---|---|
+| 4 | The WM jobs above (wrapper) | Kept. User chose to keep the wrapper over running binaries directly, which would give readable names but needs a post-Homebrew start step and is untested on a fresh Mac. |
+| `org.nixos.nix-daemon` | Nix daemon | Needed. |
+| `org.nixos.darwin-store` | Unlocks and mounts the encrypted `/nix` volume at boot (FileVault: Yes, mounted) | Needed; without it `/nix` is missing after a reboot. |
+| `org.nixos.activate-system` | Re-activates the current system at boot | Needed (runs once, then exits). |
+| `org.nixos.nix-gc`, `org.nixos.nix-optimise` | Weekly GC (Sun 03:15, older than 30 days) and store dedupe (Sun 04:15), declared in `nix.nix` | Intended; "Not running" is normal between runs. |
+| `systems.lix.nix-installer.nix-hook` | Runs `lix-installer repair` after macOS updates | Needed. |
+
+Nothing was removed. The user asked that the rows **not be collapsed** and that unused ones not flood
+the list; all ten are in use. Rows that look idle ("Not running in background") are scheduled or
+run-once jobs. App login items (Grok Build, Notion (already off), Shortcuts, Wispr Flow, NothingBar,
+Passwords and so on) were not changed.
+
 ## 6. Final architecture
 
 ### 6.1 Repo layout (what is tracked)
@@ -452,7 +503,11 @@ What was actually checked, so a future reader knows how much to trust each claim
    broken links from the removed `postgresql@17`); then `brew bundle check` exit 0; generated Brewfile
    cleanup exit 0;
    WM services running; clean-environment shell shows every tool, both plugins, prompt set.
-8. **Not verified:** a fresh-Mac `bootstrap.sh`; `nix-homebrew` on a fresh Mac; Touch ID prompt;
+8. **After generation 7:** four WM processes running once each, four labels loaded, plists differ from
+   the old ones only in `ProgramArguments` and two log paths, logs clean; see 5.9. The wrapper
+   mechanism was tested on a throwaway launchd job first.
+9. **Not verified:** a fresh-Mac `bootstrap.sh`; the WM services starting on a fresh Mac (binary
+   appearing after the jobs load); `nix-homebrew` on a fresh Mac; Touch ID prompt;
    Zed's Context7 server inside Zed's UI; MCP servers connecting inside Cursor and Zed; skhd hotkeys
    (user confirmed they work); yabai opacity and space-move bindings (need SIP off); whether the
    Nix `ffmpeg` matches Homebrew's codecs.
@@ -501,7 +556,7 @@ What was actually checked, so a future reader knows how much to trust each claim
    a fresh Mac.
 2. **`bootstrap.sh` has been dry-run only.** The first real fresh-Mac run is the true test, including
    `nix-homebrew` installing Homebrew from nothing (this Mac used `autoMigrate`).
-3. **Login items** (NothingBar, BetterDisplay) are not declared.
+3. **App login items** (NothingBar, BetterDisplay) are not declared. The ten `sh` rows in Login Items are expected (see 5.9).
 4. **Homebrew is pinned** to nix-homebrew's version (7.0.15); the Mac had 7.0.18.
 5. **Node** moved from 26.14 to nixpkgs 26.13.1; **`ffmpeg`** is the plain build.
 6. **Postgres data** still lives in `/opt/homebrew/var/postgresql@17`, owned by Homebrew's tree. The
@@ -580,6 +635,7 @@ What was actually checked, so a future reader knows how much to trust each claim
 | Remove a Homebrew formula you moved to Nix | switch A: add to Nix; `brew uninstall` the copy (check `brew uses --installed`); switch B: remove from `homebrew.nix` |
 | Change a macOS setting | edit `nix/modules/darwin/defaults.nix`, switch |
 | Add a config the repo should track | add `!/<app>/` to `.gitignore`, `git add`; if the app reads it from outside `~/.config`, add a link in `modules/home/files.nix` |
+| Change or restart a WM service | edit `nix/modules/darwin/services.nix`, switch (never `brew services` or `yabai --install-service` for yabai, skhd, borders, sketchybar). Quick manual restart: `launchctl kickstart -k gui/$(id -u)/com.asmvik.yabai` (labels: `com.koekeishiya.skhd`, `homebrew.mxcl.borders`, `sh.brew.sketchybar`) |
 | Add a Mac | `bootstrap.sh`, or add `nix/hosts/<LocalHostName>.nix` by hand |
 | Update everything | `cd ~/.config/nix && nix flake update`, switch (updates nixpkgs, nix-darwin, Home Manager, nix-homebrew together) |
 | Update just Homebrew | `cd ~/.config/nix && nix flake update nix-homebrew`, switch (moves only if upstream bumped its pin) |
@@ -603,4 +659,6 @@ Nix: `6c1ffaf` skeleton; `3016119` phases 1 to 3 notes; `4ab6c53` Homebrew; `887
 (CLI tools, zsh cleanup, bootstrap, host discovery); `482dd35` switch B (trim Homebrew,
 `nix-homebrew`); `93a4575` gh credential helper; `48de8a3` docs fixes. Tag: `pre-nix`.
 
-System generations: 1 (18:26), 2 (18:32), 3 (18:35), 4 (18:42), 5 (18:57), 6 (19:06).
+`54a1bcd` this document; `8fcc055` WM launchd services (generation 7), docs and `bootstrap.sh` notes.
+
+System generations: 1 (18:26), 2 (18:32), 3 (18:35), 4 (18:42), 5 (18:57), 6 (19:06), 7 (19:30).
