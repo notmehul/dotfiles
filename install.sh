@@ -52,7 +52,7 @@ link "$CFG/cursor/settings.json"     "$CURSOR/settings.json"
 link "$CFG/cursor/keybindings.json"  "$CURSOR/keybindings.json"
 
 # Agent skills: the canonical pool is its own repo at ~/.agents/skills, read
-# natively by Codex and OpenCode. Claude only reads ~/.claude/skills, so symlink
+# natively by Codex. Claude only reads ~/.claude/skills, so symlink
 # each skill there. Idempotent; also covers skills the `skills` CLI installs
 # globally without creating the Claude symlink (vercel-labs/skills#851).
 AGENTS_SKILLS="$HOME/.agents/skills"
