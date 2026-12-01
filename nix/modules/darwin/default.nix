@@ -3,6 +3,7 @@
   imports = [
     ./nix.nix
     ./homebrew.nix
+    ./defaults.nix
   ];
 
   system.primaryUser = user;
