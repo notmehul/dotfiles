@@ -14,7 +14,9 @@ sudo darwin-rebuild switch --flake ~/.config/nix#radiobread
 ```
 
 Homebrew itself is installed and pinned by `nix-homebrew` (a fresh Mac needs no Homebrew installer).
-Update it with `nix flake update nix-homebrew`, not `brew update` (which only refreshes taps).
+The pin is the Homebrew version that `nix-homebrew` ships (7.0.15 at adoption). `brew update` does not
+upgrade it. To move Homebrew, run `cd ~/.config/nix && nix flake update nix-homebrew`, then switch.
+That only moves Homebrew when nix-homebrew bumps its pin upstream.
 
 Installing something by hand (`brew install x`) is fine for a trial, but the next switch aborts
 (nothing is removed) until it is either added to `homebrew.nix` or uninstalled.

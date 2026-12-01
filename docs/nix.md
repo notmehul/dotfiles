@@ -55,6 +55,6 @@ Safety net taken 2026-12-01: git tag `pre-nix`, an APFS local snapshot, and
 ## Known risks
 
 - `bootstrap.sh` has been dry-run only; a real fresh Mac is the first true test.
-- nix-homebrew pins Homebrew to its flake input (7.0.15 at adoption); `brew update` no longer upgrades Homebrew itself.
+- nix-homebrew pins Homebrew to the version it ships (7.0.15 at adoption); `brew update` does not upgrade it. Update with `cd ~/.config/nix && nix flake update nix-homebrew`, which moves only when upstream bumps the pin.
 - nixpkgs `ffmpeg` is not `ffmpeg-full`; `postgresql_17` data still lives in `/opt/homebrew/var/postgresql@17`.
 - Gatekeeper may need a manual allow for GUI apps installed from nixpkgs (Settings > Privacy & Security).
