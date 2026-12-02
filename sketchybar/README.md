@@ -41,17 +41,15 @@ brew install font-sf-pro
 brew install --cask sf-symbols
 ```
 
-**Install SketchyBar App Font**
+**Install SketchyBar App Font** (ligatures like `:safari:` → glyphs)
 
 ```bash
-curl -L https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.32/sketchybar-app-font.ttf -o $HOME/Library/Fonts/sketchybar-app-font.ttf
+brew install --cask font-sketchybar-app-font
+# declared in nix/modules/darwin/homebrew.nix — also installed by darwin-rebuild
 ```
 
-**Add icon_map.sh file**
-
-```bash
-curl -L https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.32/icon_map.sh -o $HOME/.config/sketchybar/icon_map.sh
-```
+`icon_map.sh` in this repo maps app names → those ligatures (keep custom entries
+when bumping the upstream map).
 
 ## ⚙️ Configuration
 

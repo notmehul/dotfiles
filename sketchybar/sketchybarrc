@@ -8,6 +8,16 @@ ITEM_DIR="$CONFIG_DIR/items"
 ICON_FONT="SF Pro:Semibold:14.0"
 LABEL_FONT="GeistMono Nerd Font:SemiBold:13.0"
 
+# macOS 27 often leaves ~/Library/Fonts files unregistered until something
+# pokes CoreText; without this, space labels render as ":safari:" text.
+REG_FONT="$CONFIG_DIR/bin/register-app-font"
+if [ ! -x "$REG_FONT" ] && [ -f "$REG_FONT.swift" ]; then
+  xcrun swiftc -O -o "$REG_FONT" "$REG_FONT.swift" >/dev/null 2>&1 || true
+fi
+if [ -x "$REG_FONT" ]; then
+  "$REG_FONT" >/dev/null 2>&1 || true
+fi
+
 
 sketchybar --bar height=39 \
   color=0x44000000 \
