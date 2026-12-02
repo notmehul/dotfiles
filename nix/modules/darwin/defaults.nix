@@ -42,7 +42,11 @@
       InitialKeyRepeat = 30;
       KeyRepeat = 5;
       NSTableViewDefaultSizeMode = 2;
-      _HIHideMenuBar = true; # menu bar auto-hides (sketchybar replaces it)
+      # Menu bar auto-hide for sketchybar. Needs AppleMenuBarVisibleInFullscreen
+      # too (CustomUserPreferences below) — on macOS 15+ the two keys are a pair;
+      # _HIHideMenuBar alone leaves the system bar visible and sketchybar sits
+      # under it. On macOS 27 a MenuBarAgent nudge may still be required once.
+      _HIHideMenuBar = true;
 
       # typing: no auto-correction
       NSAutomaticCapitalizationEnabled = false;
@@ -80,6 +84,8 @@
       "com.apple.springing.delay" = 0.17;
       AppleMiniaturizeOnDoubleClick = false;
       NSCloseAlwaysConfirmsChanges = false;
+      # Pair with _HIHideMenuBar=true → "Always" auto-hide (not "On Desktop Only").
+      AppleMenuBarVisibleInFullscreen = false;
     };
   };
 }
