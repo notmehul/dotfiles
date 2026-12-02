@@ -7,7 +7,7 @@ curl -fsSL https://raw.githubusercontent.com/notmehul/dotfiles/macos/bootstrap.s
 `bootstrap.sh` installs the Command Line Tools, checks this repo out into `~/.config`, clones
 `~/.agents`, installs Nix (Lix installer), writes `nix/hosts/<LocalHostName>.nix` for the new Mac,
 and runs the first `darwin-rebuild switch`. That switch installs Homebrew, every package, cask and
-App Store app, applies the macOS settings, and links the dotfiles. Re-running it is safe.
+applies the macOS settings, and links the dotfiles. Re-running it is safe.
 `--dry-run` prints what it would do.
 
 Set the Mac's name first (System Settings > General > About), because the host file is named after
@@ -18,7 +18,7 @@ file carries the user.
 
 | What | Why | How |
 |---|---|---|
-| App Store sign-in | `mas` needs a signed-in store, then re-run the switch | App Store app, then `sudo darwin-rebuild switch --flake ~/.config/nix#<host>` |
+| App Store apps | intentionally not declared (`masApps` left empty) | Install from the App Store by hand if you want them |
 | Secrets | never committed | `cp ~/.config/.env.example ~/.config/.env` and fill in |
 | `gh`, `rclone`, Codex, Claude Code, Cursor logins | tokens live in each tool | `gh auth login`, `rclone config`, sign in |
 | rustup | its installer owns `~/.cargo`, `~/.rustup` | `curl https://sh.rustup.rs -sSf \| sh` (`zsh/zshenv` already sources `~/.cargo/env`) |
@@ -35,5 +35,4 @@ file carries the user.
 - "Unexpected files in /etc": rename each listed file to `<name>.before-nix-darwin` and re-run.
 - A dotfile such as `~/.zshrc` already exists as a real file: home-manager renames it to
   `<name>.pre-nix`. If a `.pre-nix` already exists, delete or move it first.
-- `brew bundle` fails on App Store apps: sign in to the App Store, re-run.
 - Anything else: `sudo darwin-rebuild --rollback`, then see `docs/nix.md`.

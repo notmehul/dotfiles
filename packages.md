@@ -5,7 +5,7 @@ Two lists, one rule: **CLI tools go in Nix, everything Nix can't give us goes in
 | What | Where | Examples |
 |---|---|---|
 | CLI tools, runtimes, language tooling | `nix/modules/home/packages.nix` | git-filter-repo, pyright, jupyterlab, hf, uv, node, pnpm, typescript, bun, gh, ffmpeg, postgres, shell tools and zsh plugins |
-| Casks, fonts, App Store apps, window-manager stack, third-party-tap formulae | `nix/modules/darwin/homebrew.nix` | nothingbar, codex, fonts, Keynote, yabai, skhd, sketchybar, borders, memo, wacli, supabase, `loc` |
+| Casks, fonts, window-manager stack, third-party-tap formulae | `nix/modules/darwin/homebrew.nix` | nothingbar, codex, fonts, yabai, skhd, sketchybar, borders, memo, wacli, supabase, `loc` |
 
 Edit the file, then switch:
 

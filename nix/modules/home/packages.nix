@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   # Command-line tools. What stays on Homebrew instead (see ../darwin/homebrew.nix):
-  # casks and fonts, App Store apps, third-party-tap formulae (yabai, skhd, borders,
+  # casks and fonts, third-party-tap formulae (yabai, skhd, borders,
   # sketchybar, ...), and `loc` (not in nixpkgs).
   #
   # Zsh plugins land in the per-user profile; zsh/zshrc finds them through

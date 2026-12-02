@@ -28,7 +28,7 @@ curl -fsSL https://raw.githubusercontent.com/notmehul/dotfiles/macos/bootstrap.s
 
 One script: Command Line Tools, this repo into `~/.config`, `~/.agents`, Nix (Lix installer), a host
 file for the new Mac, and the first `darwin-rebuild switch`, which installs Homebrew, every package,
-cask and App Store app, applies the macOS settings and links the dotfiles. Details, the short list
+cask, applies the macOS settings and links the dotfiles. Details, the short list
 of things that stay manual, and troubleshooting: [`docs/new-mac.md`](docs/new-mac.md).
 
 Then recreate the **secrets** (intentionally NOT in the repo — see below).
@@ -52,7 +52,7 @@ nix-darwin migration (every decision, what was and was not done, and why),
 | --- | --- | --- |
 | Shell | `zsh/{zshrc,zprofile,zshenv}`, `bash/bash_profile` | `~/.zshrc`, `~/.zprofile`, `~/.zshenv`, `~/.bash_profile` |
 | Git | `git/config`, `git/ignore` | `~/.gitconfig` (also read via XDG) |
-| Packages | `nix/modules/home/packages.nix` (CLI tools), `nix/modules/darwin/homebrew.nix` (casks, fonts, App Store apps, WM stack), `packages.md` | `darwin-rebuild switch` |
+| Packages | `nix/modules/home/packages.nix` (CLI tools), `nix/modules/darwin/homebrew.nix` (casks, fonts, WM stack), `packages.md` | `darwin-rebuild switch` |
 | Python | `uv/uv.toml` (uv manages Python — see `docs/python.md`) | in-place |
 | Nix | `nix/` (flake: nix-darwin + home-manager) | `/etc`, `/run/current-system`, links below |
 | Scripts/docs | `bootstrap.sh` (new Mac), `maintenance.sh`, `docs/` | — |
@@ -129,8 +129,8 @@ Goal: one repo that keeps several Macs in sync.
 
 Decisions so far (2026-12-01):
 - **nix-darwin + home-manager**, flake in `~/.config/nix/` (already allowlisted in `.gitignore`).
-- Casks and App Store apps are declared in `homebrew.casks` / `homebrew.masApps` in
-  `nix/modules/darwin/homebrew.nix`; CLI tools are in `nix/modules/home/packages.nix`.
+- Casks are declared in `homebrew.casks` in `nix/modules/darwin/homebrew.nix`;
+  CLI tools are in `nix/modules/home/packages.nix`. App Store apps are not managed here.
 - Firewall stays off. FileVault stays on (not managed by nix, no interaction).
 - No SSH key for now (GitHub access is HTTPS via `gh`); set one up per machine if needed.
 - yabai's scripting addition is not used (SIP stays on).
