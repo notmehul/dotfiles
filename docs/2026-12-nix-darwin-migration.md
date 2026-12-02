@@ -116,7 +116,7 @@ Each row: what was chosen, what else was considered, why, and when to revisit.
 
 | Decision | Why |
 |---|---|
-| Secrets live in one untracked `~/.config/.env` (template: `.env.example`), sourced by `zsh/zshrc` | The Nix store is world-readable; flakes only see tracked files; `.env` is invisible to both. Keys: `CONTEXT7_API_KEY`, `TYPMO_API_KEY`, `NOTION_API_KEY`. |
+| Secrets live in one untracked `~/.config/.env` (template: `.env.example`), sourced by `zsh/zshrc` | The Nix store is world-readable; flakes only see tracked files; `.env` is invisible to both. Keys: `CONTEXT7_API_KEY`, `NOTION_API_KEY`. |
 | Never put secrets in Nix; no sops-nix/agenix for now | Extra machinery for three keys. Can be added later. |
 | Zed's Context7 server is launched as `zsh -lc '. ~/.config/.env; exec npx @upstash/context7-mcp'` | Zed has no env-var support in settings; this keeps the key out of `zed/settings.json`, so the file is tracked. Verified under a bare environment; not verified in Zed's UI. |
 | Per-device logins stay manual (`gh`, `rclone`, Codex, Claude Code, Cursor) | Tokens belong to each tool. |

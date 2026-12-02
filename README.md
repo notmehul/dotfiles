@@ -68,7 +68,7 @@ nix-darwin migration (every decision, what was and was not done, and why),
 ## Secrets — recreate per device (never committed)
 
 API keys live in a single gitignored **`.env`** (sourced by `zsh/zshrc`); configs
-reference them via env vars (e.g. Codex `bearer_token_env_var`, context7 `CONTEXT7_API_KEY`,
+reference them via env vars (e.g. context7 `CONTEXT7_API_KEY`,
 Gemini `${NOTION_API_KEY}`). Copy the template and fill it in:
 
 ```sh
@@ -94,9 +94,9 @@ and `zed/settings.json` is safe to track.
 These exist on disk but are **gitignored** because they mix in live secrets or
 machine-specific state — recreate or hand-edit them per machine:
 
-- **`~/.codex/config.toml`** — secrets now externalized to `.env` (`TYPMO_API_KEY`,
-  `CONTEXT7_API_KEY`); file stays local-only because it also has a per-machine
-  `[projects.*]` trust list and tool-managed plugin/marketplace state.
+- **`~/.codex/config.toml`** — secrets externalized to `.env` (`CONTEXT7_API_KEY`);
+  file stays local-only because it also has a per-machine `[projects.*]` trust
+  list and tool-managed plugin/marketplace state.
 - **`zed/settings.json`** — context7 key still inline (Zed lacks reliable env-var
   expansion for extension settings); kept local-only. Rotate if ever exposed.
 

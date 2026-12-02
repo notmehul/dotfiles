@@ -24,7 +24,7 @@ this file explains *what changed and why*.
 ## 3. Secrets → a single `.env`
 - All API keys now live in one gitignored [`.env`](../.env.example) (template tracked),
   sourced by `zsh/zshrc`. Configs reference env vars instead of hardcoding:
-  - Codex: `bearer_token_env_var = "TYPMO_API_KEY"`; context7 reads `CONTEXT7_API_KEY`.
+  - Codex/context7: `CONTEXT7_API_KEY`.
   - Gemini: Notion header uses `${NOTION_API_KEY}`.
 - `zed/settings.json` keeps its context7 key inline (Zed lacks reliable env-var
   expansion for extension settings) and is gitignored.
