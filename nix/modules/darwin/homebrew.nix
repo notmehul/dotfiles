@@ -98,7 +98,8 @@
       "font-commit-mono-nerd-font"
       "font-geist-mono-nerd-font"
       "font-hack-nerd-font"
-      # ligature font that turns ":safari:" labels into app glyphs in sketchybar
+      # sketchybar icon/number glyphs (SF Pro) + app ligatures (:safari: → glyph)
+      "font-sf-pro"
       "font-sketchybar-app-font"
     ];
   };

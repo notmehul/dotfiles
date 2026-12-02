@@ -67,4 +67,29 @@ in
       done
     fi
   '';
+
+  # macOS 27 gotchas that defaults.write alone does not finish:
+  #   1. menu bar "Always" hide needs both prefs + a MenuBarAgent nudge, else
+  #      sketchybar sits under the still-visible system bar;
+  #   2. font-sketchybar-app-font lands in ~/Library/Fonts but CoreText often
+  #      does not register it, so space labels show as ":safari:" text.
+  home.activation.macosBarAndSketchyFont = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run /usr/bin/defaults write -g _HIHideMenuBar -bool true
+    run /usr/bin/defaults write -g AppleMenuBarVisibleInFullscreen -bool false
+    # Nudge without killing Dock/SystemUIServer every switch (that flickers).
+    if ! /usr/bin/osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true' >/dev/null 2>&1; then
+      run /usr/bin/killall -KILL MenuBarAgent 2>/dev/null || true
+    fi
+
+    font="$HOME/Library/Fonts/sketchybar-app-font.ttf"
+    reg="${lib.escapeShellArg dotfiles}/sketchybar/bin/register-app-font"
+    if [ -f "$font" ]; then
+      if [ ! -x "$reg" ] && [ -f "$reg.swift" ]; then
+        run /usr/bin/xcrun swiftc -O -o "$reg" "$reg.swift" 2>/dev/null || true
+      fi
+      if [ -x "$reg" ]; then
+        run "$reg" >/dev/null 2>&1 || true
+      fi
+    fi
+  '';
 }
